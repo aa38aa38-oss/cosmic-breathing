@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .low .sub{color:var(--soft);margin:0 0 18px}
 .friends{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:clamp(32px,5vw,56px)}
-@media(max-width:600px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.fr svg{width:60px;height:60px}}
+@media(max-width:600px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.fr svg,.fr .aimg{width:64px;height:64px}}
 .mp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px}
 .mp svg{width:100%;height:auto;aspect-ratio:4/5;display:block;border-radius:10px}
 .mp div{font-size:13px;line-height:1.3}
@@ -118,7 +118,8 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .mp.now em{color:var(--rose)}
 .mp.lock{opacity:.55}
 .fr{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 8px 12px;text-align:center}
-.fr svg{width:76px;height:76px;display:block;margin:0 auto}
+.fr svg,.fr .aimg{width:84px;height:84px;display:block;margin:0 auto;object-fit:contain}
+.aimg.unk{filter:brightness(0) invert(.35) sepia(.4) hue-rotate(200deg);opacity:.55}
 .fr b{display:block;font-weight:500}
 .fr span{font-size:13px;color:var(--soft)}
 .fr.no{opacity:.5}
@@ -161,7 +162,9 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .pmapw{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:transparent;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);display:flex;flex-direction:column}
 .pmapw svg{display:block;flex:none;width:100%;max-width:560px;height:auto;margin:auto}
 .center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding:12px 16px;background:radial-gradient(circle at 50% 45%,rgba(255,126,176,.14),transparent 60%)}
-.txt{text-align:center}
+.txt{text-align:center;background:rgba(7,10,30,.55);padding:8px 20px 10px;border-radius:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.play .ghost{background:rgba(7,10,30,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ptop{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .txt .ph{justify-content:center}
 .pbot{background:transparent;padding:4px 16px 16px;display:grid;gap:10px}
 .pbot>*{width:100%;max-width:520px;margin:0 auto}
@@ -176,7 +179,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 #ovS{margin:2px 0 0;color:var(--soft);font-size:15px}
 .ev{position:absolute;left:12px;right:12px;bottom:8px;max-width:520px;margin:0 auto;background:rgba(8,11,34,.9);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .4s,transform .4s}
 .ev.off{opacity:0;transform:translateY(10px);pointer-events:none}
-.ev svg{flex:none;width:52px;height:52px}
+.ev svg,.ev .aimg{flex:none;width:60px;height:60px;object-fit:contain}
 .ev b{display:block;color:var(--cream);line-height:1.3}
 .ev p{margin:2px 0 0;font-size:14px;color:var(--soft);line-height:1.4}
 .ovb{display:flex;gap:10px}
@@ -314,6 +317,10 @@ function ensureDay(){
 }
 
 /* ---------- drawings ---------- */
+const NMAP=22,TIMG={star:'star',neb:'nebula',alien:'alien',hole:'hole',land:'land'};
+const mapImg=i=>i<NMAP?`web/map${String(i+1).padStart(2,'0')}.webp`:null;
+const alienImg=(i,known=true)=>`<img class="aimg${known?'':' unk'}" src="web/a${String(i+1).padStart(2,'0')}.webp" alt="" loading="lazy">`;
+function bgImg(u,i,pre,H){const src=mapImg(i);if(!src)return null;let s='';const h=711;for(let y=0,k=0;y<H;y+=h,k++)s+=k%2?`<image href="${src}" x="0" y="${-y-2*h}" width="400" height="${h}" transform="scale(1,-1)" preserveAspectRatio="none"/>`:`<image href="${src}" x="0" y="${y}" width="400" height="${h}" preserveAspectRatio="none"/>`;return s+`<rect width="400" height="${H}" fill="#070a1e" opacity=".18"/>`}
 function alienSVG(a,known=true){
   const c=known?a.c:'#3a3f6b',ink=known?'#1a1f45':'#555b8a';
   const body=a.sh===1?`<rect x="-30" y="-20" width="60" height="54" rx="20" fill="${c}" stroke="${ink}" stroke-width="3"/>`:a.sh===2?`<path d="M0 -26 C26 -26 32 0 32 16 C32 32 18 36 0 36 C-18 36 -32 32 -32 16 C-32 0 -26 -26 0 -26Z" fill="${c}" stroke="${ink}" stroke-width="3"/>`:`<ellipse cx="0" cy="8" rx="32" ry="28" fill="${c}" stroke="${ink}" stroke-width="3"/>`;
@@ -324,6 +331,7 @@ function alienSVG(a,known=true){
 }
 const ASTRO_IN=`<rect x="-60" y="-60" width="120" height="120" fill="#ffe9b8"/><circle r="40" fill="#fff" stroke="#1a1f45" stroke-width="4"/><rect x="-26" y="-18" width="52" height="34" rx="17" fill="#6fe0ee" stroke="#1a1f45" stroke-width="4"/><circle cx="-10" cy="-6" r="5" fill="#fff"/><circle cx="-26" cy="30" r="6" fill="#ff7eb0"/>`,ASTRO=`<svg viewBox="-60 -60 120 120">${ASTRO_IN}</svg>`;
 function tileIcon(t,col,base='#1b2152'){
+  if(TIMG[t.type])return `<circle r="27" fill="#070a1e" opacity=".35"/><image href="web/t_${TIMG[t.type]}.webp" x="${t.type==='land'?-38:-30}" y="${t.type==='land'?-38:-30}" width="${t.type==='land'?76:60}" height="${t.type==='land'?76:60}"/>`;
   const s=col;
   if(t.type==='land')return `<circle r="30" fill="${s}" stroke="#fff" stroke-width="2.5"/><ellipse rx="44" ry="11" fill="none" stroke="#ffe9b8" stroke-width="3" transform="rotate(-18)"/><circle cx="-10" cy="-8" r="6" fill="rgba(255,255,255,.35)"/>`;
   if(t.type==='neb')return `<circle r="24" fill="#2a1d48" stroke="#ff7eb0" stroke-width="2.5"/><circle cx="-7" cy="3" r="9" fill="#ff7eb0" opacity=".7"/><circle cx="6" cy="-4" r="10" fill="#ff9cc6" opacity=".6"/><circle cx="8" cy="7" r="7" fill="#ffc2dc" opacity=".7"/>`;
@@ -370,10 +378,10 @@ function renderMap(svg,pre){
     return `<g transform="translate(${x} ${y})" opacity="${past||k===st.pos?1:.75}">${k===st.pos&&!st.done?`<circle r="32" fill="none" stroke="#ff7eb0" stroke-width="2" class="cur"/>`:''}${tileIcon(t,u.c,base)}${past&&t.type!=='land'?`<circle cx="17" cy="-17" r="8" fill="#ff7eb0"/><path d="M13 -17 l3 3 l5 -6" fill="none" stroke="#3b0a22" stroke-width="2.2" stroke-linecap="round"/>`:''}</g>`}).join('');
   const hi=heroAt!=null&&heroAt<n?heroAt:Math.min(st.pos,n-1),[hx,hy]=PTS[hi],src=imgFor(0);
   const hero=`<g class="hero" style="transform:translate(${hx}px,${hy-30}px)"><g class="hs"><circle r="38" fill="${u.c}" opacity=".28"/><circle r="28" fill="#fff" stroke="#ff7eb0" stroke-width="3"/><clipPath id="${pre}hc"><circle r="25"/></clipPath>${src?`<image class="himg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#${pre}hc)"/>`:`<g clip-path="url(#${pre}hc)"><g transform="scale(.42)">${ASTRO_IN}</g></g>`}</g></g>`;
-  svg.innerHTML=sky(u,pre,H)+scenery(u,st.u,PTS,H,Math.round(H/62))+`<path d="${smooth(PTS)}" fill="none" stroke="${u.c}" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>`+tiles+hero;
+  svg.innerHTML=(bgImg(u,st.u,pre,H)||sky(u,pre,H)+scenery(u,st.u,PTS,H,Math.round(H/62)))+`<path d="${smooth(PTS)}" fill="none" stroke="${u.c}" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>`+tiles+hero;
   if(src)svg.querySelector('.himg').setAttribute('href',src);
   if(pre==='p'){const h=hue(u.c);$('ov').style.background=`linear-gradient(180deg,hsl(${h} 48% 20%),hsl(${(h+25)%360} 45% 11%) 55%,hsl(${(h+40)%360} 40% 6%))`;
-    const P2=[[200,330],[200,470]];$('pbg').innerHTML=scenery(u,st.u+50,P2,800,10).replace(/<g transform="translate\(\d+ 64\) scale\(2\.3\)"[^]*?<\/g>/,'');}
+    const P2=[[200,330],[200,470]];const mi=mapImg(st.u);if(mi){$('ov').style.background=`#070a1e url(${mi}) center/cover`;$('pbg').innerHTML='';$('pbg').style.display='none'}else{$('pbg').style.display='';$('pbg').innerHTML=scenery(u,st.u+50,P2,800,10).replace(/<g transform="translate\(\d+ 64\) scale\(2\.3\)"[^]*?<\/g>/,'')}}
 }
 function board(){renderMap($('map'),'m');renderMap($('pmap'),'p')}
 function heroImg(i){const s=imgFor(i),im=$('pmap').querySelector('.himg');if(s&&im)im.setAttribute('href',s)}
@@ -399,7 +407,7 @@ function panel(){
   $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;
   $('legend').innerHTML=Object.entries(TT).map(([k,v])=>`<div><svg viewBox="-46 -46 92 92">${tileIcon({type:k},u.c)}</svg><span><b>${v.n}</b>${v.d}</span></div>`).join('');
 }
-function friends(){$('friends').innerHTML=AL.map((a,i)=>{const k=S.friends.includes(i);return `<div class="fr ${k?'':'no'}">${alienSVG(a,k)}<b>${k?a.n:'？？？'}</b><span>${k?a.k:'還沒遇見'}</span></div>`}).join('')}
+function friends(){$('friends').innerHTML=AL.map((a,i)=>{const k=S.friends.includes(i);return `<div class="fr ${k?'':'no'}">${alienImg(i,k)}<b>${k?a.n:'？？？'}</b><span>${k?a.k:'還沒遇見'}</span></div>`}).join('')}
 function galaxy(){
   const g=$('galaxy');let s='';const r=rng(42);for(let i=0;i<70;i++)s+=`<circle cx="${(r()*400-200).toFixed(1)}" cy="${(r()*240-120).toFixed(1)}" r="${(r()*1.2+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.5+.2).toFixed(2)}"/>`;
   s+=`<circle r="18" fill="#ffe9b8"/><circle r="30" fill="#ffe9b8" opacity=".15"/>`;
@@ -416,7 +424,7 @@ function maps(){
   $('mapsSub').textContent=`已完成 ${fullRounds?UNI.length:inRound} / ${UNI.length} 張${fullRounds?`，已繞完 ${fullRounds} 輪多重宇宙`:''}。每天開啟下一張。`;
   $('maps').innerHTML=UNI.map((u,i)=>{const ok=(fullRounds>0&&i!==cur)||i<inRound||(i===cur&&S.st.done),now=i===cur&&!S.st.done,lock=!ok&&!now;
     const P=layout(u.sh,10,i),H=Math.max(...P.map(p=>p[1]))+60;
-    const body=lock?`<rect width="400" height="${H}" fill="#151a3a"/><g transform="translate(200 ${H/2}) scale(3)" opacity=".18">${MO[u.m]('#8a90c0')}</g>`:sky(u,'mp'+i,H)+scenery(u,i,P,H,4,false)+`<path d="${smooth(P)}" fill="none" stroke="${u.c}" stroke-width="8" stroke-linecap="round" opacity=".6"/>`+P.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===9?28:15}" fill="${k===9?u.c:'#0d1230'}" stroke="${u.c}" stroke-width="5"/>`).join('');
+    const body=lock?`<rect width="400" height="${H}" fill="#151a3a"/><g transform="translate(200 ${H/2}) scale(3)" opacity=".18">${MO[u.m]('#8a90c0')}</g>`:(mapImg(i)?`<image href="${mapImg(i)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="xMidYMid slice"/><rect width="400" height="${H}" fill="#070a1e" opacity=".2"/>`:sky(u,'mp'+i,H)+scenery(u,i,P,H,4,false))+`<path d="${smooth(P)}" fill="none" stroke="${u.c}" stroke-width="8" stroke-linecap="round" opacity=".6"/>`+P.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===9?28:15}" fill="${k===9?u.c:'#0d1230'}" stroke="${u.c}" stroke-width="5"/>`).join('');
     return `<div class="mp ${lock?'lock':''} ${now?'now':''}"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg><div><span class="num">${i+1}</span><b>${lock?'尚未開啟':u.n}</b><em>${ok?'已完成':now?'今天的地圖':'——'}</em></div></div>`}).join('');
 }
 function all(){ensureDay();board();panel();maps();friends();galaxy()}
@@ -467,7 +475,7 @@ function award(){
   st.pos++;let title='',text='',art='';
   const gain=t.type==='neb'?2:t.type==='land'?3:1;st.dustToday+=gain;S.dust+=gain;
   if(t.type==='alien'){const a=AL[t.f],isNew=!S.friends.includes(t.f);if(isNew)S.friends.push(t.f);st.got.push(t.f);
-    art=alienSVG(a,true);title=`${isNew?'新朋友！':'又見面了！'}${a.n}（${a.k}）`;text=`「${a.s}」`}
+    art=alienImg(t.f,true);title=`${isNew?'新朋友！':'又見面了！'}${a.n}（${a.k}）`;text=`「${a.s}」`}
   else if(t.type==='neb'){title='穿越了星雲';text=`收集到 ${gain} 顆星塵`}
   else if(t.type==='hole'){title='從蟲洞漂流出來';text='你來到這個宇宙另一個安靜的角落'}
   else if(t.type==='land'){title=`降落在${u.p}！`;text=`今天的旅程完成了，收集 ${st.dustToday} 顆星塵`}
