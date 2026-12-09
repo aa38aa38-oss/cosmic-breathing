@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>宇宙呼吸冒險</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gentle bedtime space adventure, calm, never urgent
+   IDEA: a star chart board game, each tile one breath, a new universe every day
+   PICTURE: the winding star map with the player's own picture as the token
+   COLOUR and TYPE: deep space indigo field, rose nebula accent, cyan planets, cream starlight; Noto Sans TC + Fredoka numerals
+   LAYOUT: title and today's universe, panel with start and settings, the map, then friends and my galaxy */
+:root{color-scheme:dark;--bg:#0d1230;--ink:#f4f1ff;--soft:#aeb4d8;--rose:#ff7eb0;--cyan:#6fe0ee;--cream:#ffe9b8;--panel:rgba(244,241,255,.06);--line:rgba(244,241,255,.16)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(circle at 12% 6%,rgba(255,126,176,.2),transparent 38%),radial-gradient(circle at 90% 26%,rgba(111,224,238,.13),transparent 42%),var(--bg);background-attachment:fixed}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1120px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+.num{font-family:Fredoka,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-offset:3px}
+.go{min-height:52px;padding:0 30px;border:0;border-radius:999px;background:var(--rose);color:#3b0a22;font-weight:700;font-size:17px;box-shadow:0 8px 24px rgba(255,126,176,.3)}
+.go:disabled{opacity:.5;cursor:default}
+.ghost{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);line-height:1.2}
+.chip[aria-pressed=true]{background:var(--ink);color:#0d1230;border-color:var(--ink)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:4px}
+.top h1{font-size:clamp(32px,5.5vw,48px)}
+.uni{margin-top:12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.uni b{font-size:20px;color:var(--cream)}
+.uni span{color:var(--soft)}
+</style>
+<header class="band top"><div class="in">
+  <h1>宇宙呼吸冒險</h1>
+  <div class="uni"><b id="uName"></b><span id="uDesc"></span></div>
+</div></header>
+
+<style>
+.game{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr);align-items:start;padding-top:16px}
+@media(min-width:900px){.game{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.panel{position:sticky;top:20px}}
+.board{background:rgba(5,8,28,.55);border:1px solid var(--line);border-radius:28px;padding:10px;order:2}
+.board svg{display:block;width:100%;height:auto}
+@media(min-width:900px){.board{order:0}}
+.cur{animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.25;transform:scale(1.25)}}
+.panel{display:grid;gap:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
+.prog{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:15px;flex-wrap:wrap}
+.prog b{color:var(--ink);font-size:22px;font-weight:500}
+.bar{height:8px;border-radius:9px;background:rgba(244,241,255,.1);margin:12px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--rose));border-radius:9px;transition:width .6s}
+#status{margin:0 0 14px;color:var(--soft);font-size:15px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.panel h2{font-size:15px;font-weight:500;color:var(--soft);margin:0 0 10px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 14px;font-size:14px;color:var(--soft)}
+.legend div{display:flex;gap:10px;align-items:center}
+.legend svg{flex:none;width:34px;height:34px}
+.legend b{color:var(--ink);font-weight:500;display:block}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot{position:relative;border:1px dashed var(--line);border-radius:14px;background:var(--panel);aspect-ratio:1;display:grid;place-items:center;overflow:hidden;cursor:pointer;font-size:13px;color:var(--soft);text-align:center;line-height:1.3}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(5,8,28,.75);color:#fff;font-size:15px;line-height:28px;padding:0;z-index:2}
+.slot .tag{position:absolute;left:0;right:0;bottom:0;background:rgba(5,8,28,.7);color:#fff;font-size:12px;padding:2px 0;z-index:1}
+.hint{font-size:13px;color:var(--soft);margin:8px 0 0}
+.hint:empty{display:none}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--soft);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:#0d1230}
+.pane{display:grid;gap:22px}.pane[hidden]{display:none}
+</style>
+<main class="band" style="padding-top:8px"><div class="in game">
+  <div class="board"><svg id="map" viewBox="0 0 400 400" role="img" aria-label="今天的星圖"></svg></div>
+  <div class="panel">
+    <div class="card">
+      <div class="prog"><span>進度 <b id="pPos" class="num">0</b> / <b id="pAll" class="num">0</b> 格</span><span>約 <b id="pLeft" class="num">3:00</b></span></div>
+      <div class="bar"><i id="pBar" style="width:0"></i></div>
+      <p id="status"></p>
+      <div class="acts"><button class="go" id="start">出發</button><button class="ghost" id="again" hidden>再走一次</button></div>
+    </div>
+    <div class="tabs" role="tablist"><button role="tab" id="tabA" aria-selected="true" aria-controls="paneA">旅程</button><button role="tab" id="tabB" aria-selected="false" aria-controls="paneB">設定</button></div>
+    <div id="paneA" role="tabpanel" class="pane">
+    <section><h2>今天想玩多久</h2><div class="chips" id="durs"></div><p class="hint" id="durHint"></p></section>
+    <section><h2>呼吸節奏</h2><div class="chips" id="rhys"></div><p class="hint">隨時可以換，下一格開始就會用新的節奏。</p></section>
+    </div>
+    <div id="paneB" role="tabpanel" class="pane" hidden>
+    <section><h2>主角圖片（用你自己的圖）</h2><div class="slots" id="slots"></div>
+      <p class="hint">第一張也是星圖上的主角。沒放圖的動作會用其他張代替。圖片只存在這個瀏覽器裡。</p></section>
+    <section><h2>格子說明</h2><div class="legend" id="legend"></div></section>
+    </div>
+  </div>
+</div></main>
+
+<style>
+.low{background:rgba(5,8,28,.5);border-top:1px solid var(--line)}
+.low h2{font-size:clamp(24px,3.2vw,32px);margin-bottom:6px}
+.low .sub{color:var(--soft);margin:0 0 18px}
+.friends{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:clamp(32px,5vw,56px)}
+@media(max-width:600px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}.fr svg{width:60px;height:60px}}
+.mp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.mp svg{width:100%;height:auto;aspect-ratio:4/5;display:block;border-radius:10px}
+.mp div{font-size:13px;line-height:1.3}
+.mp span{color:var(--soft);margin-right:4px}
+.mp b{font-weight:500}
+.mp em{display:block;font-style:normal;color:var(--soft);font-size:12px}
+.mp.now{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose)}
+.mp.now em{color:var(--rose)}
+.mp.lock{opacity:.55}
+.fr{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 8px 12px;text-align:center}
+.fr svg{width:76px;height:76px;display:block;margin:0 auto}
+.fr b{display:block;font-weight:500}
+.fr span{font-size:13px;color:var(--soft)}
+.fr.no{opacity:.5}
+.gal{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:clamp(32px,5vw,56px)}
+@media(min-width:760px){.gal{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center}}
+.gal svg{width:100%;height:auto;display:block;background:rgba(5,8,28,.5);border-radius:24px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.st{border-top:1px solid var(--line);padding-top:10px}
+.st .num{font-size:clamp(30px,5vw,44px);font-weight:500;line-height:1.05;color:var(--cream)}
+.st div:last-child{font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin:28px 0 0}
+</style>
+<section class="band low"><div class="in">
+  <h2>25 張宇宙地圖</h2>
+  <p class="sub" id="mapsSub"></p>
+  <div class="maps" id="maps"></div>
+  <h2>外星朋友圖鑑</h2>
+  <p class="sub">走到外星人格、陪牠呼吸一輪，就會變成朋友。</p>
+  <div class="friends" id="friends"></div>
+  <div class="gal">
+    <div><h2>我的星系</h2><p class="sub">每完成一天的旅程，星系就多一顆行星。中斷也不會消失。</p><svg id="galaxy" viewBox="-200 -120 400 240" aria-label="我的星系"></svg></div>
+    <div class="stats">
+      <div class="st"><div class="num" id="sDays">0</div><div>探索天數</div></div>
+      <div class="st"><div class="num" id="sStreak">0</div><div>連續天數</div></div>
+      <div class="st"><div class="num" id="sDust">0</div><div>收集星塵</div></div>
+    </div>
+  </div>
+  <p class="note">每天會開啟一個新的宇宙，一天走一張星圖。練習時覺得頭暈或不舒服，就停下來恢復自然呼吸。按空白鍵也能暫停或繼續。</p>
+</div></section>
+
+<style>
+.play{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#070a1e}
+.play>*{position:relative}
+.play>.pbg{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.play[hidden]{display:none}
+.ptop{padding:12px 16px 10px;background:rgba(5,8,28,.35);border-bottom:1px solid var(--line);text-align:center}
+.ptop p{margin:0;font-size:13px;color:var(--soft)}
+.ptop h2{font-size:17px;color:var(--cream);margin-top:2px;font-weight:500}
+.pmapbox{flex:none;height:clamp(140px,24vh,230px);position:relative;display:flex;flex-direction:column;}
+.pmapw{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:transparent;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);display:flex;flex-direction:column}
+.pmapw svg{display:block;flex:none;width:100%;max-width:560px;height:auto;margin:auto}
+.center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);padding:12px 16px;background:radial-gradient(circle at 50% 45%,rgba(255,126,176,.14),transparent 60%)}
+.txt{text-align:center}
+.txt .ph{justify-content:center}
+.pbot{background:transparent;padding:4px 16px 16px;display:grid;gap:10px}
+.pbot>*{width:100%;max-width:520px;margin:0 auto}
+.prow{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,32px)}
+.orbw{position:relative;flex:none;width:min(78vw,42vh,380px);aspect-ratio:1}
+.orbw>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.orb{position:absolute;inset:7%;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 4px rgba(244,241,255,.9),0 0 30px rgba(255,126,176,.35);transform:scale(.8)}
+.orb img,.orb svg{width:100%;height:100%;object-fit:cover;display:block}
+.ph{display:flex;align-items:baseline;gap:12px}
+#ovP{font-size:clamp(30px,8vw,40px);font-weight:700;line-height:1.15}
+#ovC{font-size:clamp(38px,10vw,52px);color:var(--rose);line-height:1}
+#ovS{margin:2px 0 0;color:var(--soft);font-size:15px}
+.ev{position:absolute;left:12px;right:12px;bottom:8px;max-width:520px;margin:0 auto;background:rgba(8,11,34,.9);border:1px solid var(--line);border-radius:18px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .4s,transform .4s}
+.ev.off{opacity:0;transform:translateY(10px);pointer-events:none}
+.ev svg{flex:none;width:52px;height:52px}
+.ev b{display:block;color:var(--cream);line-height:1.3}
+.ev p{margin:2px 0 0;font-size:14px;color:var(--soft);line-height:1.4}
+.ovb{display:flex;gap:10px}
+.ovb .go{flex:1}
+@media(max-height:640px){#ovP{font-size:26px}#ovC{font-size:32px}.ev svg{width:40px;height:40px}.ev p{display:none}}
+</style>
+<div class="play" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <svg class="pbg" id="pbg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="ptop"><p id="ovU"></p><h2 id="ovT"></h2></div>
+  <div class="pmapbox"><div class="pmapw" id="pmapw"><svg id="pmap" viewBox="0 0 400 400" aria-label="星圖"></svg></div><div class="ev off" id="ev"></div></div>
+  <div class="center">
+      <div class="orbw"><svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="104" fill="none" stroke="rgba(244,241,255,.14)" stroke-width="8"/><circle id="ring" r="104" fill="none" stroke="#ff7eb0" stroke-width="8" stroke-linecap="round" transform="rotate(-90)"/></svg><div class="orb" id="orb"></div></div>
+      <div class="txt"><div class="ph" aria-live="polite"><span id="ovP"></span><span id="ovC" class="num"></span></div><p id="ovS"></p></div>
+  </div>
+  <div class="pbot">
+    <div class="ovb"><button class="go" id="ovGo">暫停</button><button class="ghost" id="ovX">回到星圖</button></div>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RHY={box:{n:'方塊呼吸',s:[4,4,4,4]},coh:{n:'共振呼吸',s:[5,0,5,0]},r478:{n:'4-7-8 放鬆',s:[4,7,8,0]}};
+const NEB=[4,7,8,0],HOLE=20,DURS=[3,5,7,10];
+const NAMES=['吸氣','屏住','吐氣','停留'],SUBS=['用鼻子慢慢吸','輕輕停住','慢慢吐出來','放鬆，準備下一次'],TONES=[392,330,262,294];
+const SH=['snake4','wave','zig','snake3','swirl'];
+const MK=['candy','crystal','echo','mirror','dream','hourglass','aurora','bubble','cloud','music','library','rainbow','ice','firefly','beach','spin','tea','paper','carnival','deepsea','lighthouse','petal','zerog','constellation','origin'];
+const MO={
+ candy:c=>`<path d="M2 12 v24" stroke="#fff" stroke-width="3" opacity=".5"/><g fill="${c}" opacity=".6"><circle cx="-14" cy="2" r="14"/><circle cx="4" cy="-8" r="17"/><circle cx="20" cy="3" r="12"/></g>`,
+ crystal:c=>`<path d="M0 -26 L14 -4 L0 26 L-14 -4Z" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="2"/><path d="M-14 -4 H14 M0 -26 V26" stroke="${c}" stroke-width="1.2" opacity=".6"/>`,
+ echo:c=>[8,18,28].map((r,i)=>`<circle r="${r}" fill="none" stroke="${c}" stroke-width="2.2" opacity="${.8-i*.22}"/>`).join(''),
+ mirror:c=>`<circle cy="-14" r="11" fill="${c}" opacity=".8"/><path d="M-30 2 H30" stroke="${c}" stroke-width="1.5" opacity=".6"/><circle cy="18" r="11" fill="${c}" opacity=".22"/>`,
+ dream:c=>`<path d="M6 -20 A20 20 0 1 0 6 20 A24 24 0 0 1 6 -20Z" fill="${c}" opacity=".8"/><text x="16" y="-14" fill="${c}" font-size="15" font-family="Fredoka">z</text><text x="25" y="-27" fill="${c}" font-size="10" font-family="Fredoka" opacity=".7">z</text>`,
+ hourglass:c=>`<path d="M-14 -22 H14 L2 0 L14 22 H-14 L-2 0Z" fill="none" stroke="${c}" stroke-width="2.5"/><path d="M-8 19 H8 L0 9Z" fill="${c}"/><path d="M-16 -22 H16 M-16 22 H16" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,
+ aurora:c=>`<path d="M-44 6 C-22 -16 0 18 22 -4 S44 -10 54 0" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" opacity=".4"/><path d="M-44 20 C-22 0 0 30 22 8 S44 4 54 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".2"/>`,
+ bubble:c=>`<circle r="16" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="2"/><path d="M-8 -7 a9 9 0 0 1 7 -5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="21" cy="-17" r="5" fill="none" stroke="${c}" stroke-width="1.6"/>`,
+ cloud:c=>`<g fill="#fff" opacity=".55"><circle cx="-16" cy="4" r="11"/><circle cx="0" cy="-5" r="15"/><circle cx="16" cy="3" r="11"/><rect x="-26" y="4" width="52" height="11" rx="5.5"/></g>`,
+ music:c=>`<g fill="${c}" opacity=".85"><ellipse cx="-8" cy="12" rx="7.5" ry="5.5" transform="rotate(-20 -8 12)"/><rect x="-2" y="-18" width="3.2" height="30"/><path d="M1 -18 q14 4 10 16 q0 -8 -10 -9Z"/></g>`,
+ library:c=>`<path d="M0 -10 Q-14 -16 -26 -12 V14 Q-14 10 0 16Z" fill="${c}" opacity=".7"/><path d="M0 -10 Q14 -16 26 -12 V14 Q14 10 0 16Z" fill="${c}" opacity=".45"/><path d="M-20 -4 h12 M-20 2 h12 M8 -4 h12 M8 2 h12" stroke="#fff" stroke-width="1.5" opacity=".55"/>`,
+ rainbow:c=>['#ff9cc6','#ffe08a','#7fe8f2'].map((k,i)=>`<path d="M${-30+i*6} 10 A${30-i*6} ${30-i*6} 0 0 1 ${30-i*6} 10" fill="none" stroke="${k}" stroke-width="5" opacity=".7"/>`).join(''),
+ ice:c=>`<g stroke="${c}" stroke-width="2.4" stroke-linecap="round">${[0,60,120].map(a=>`<path d="M0 -20 V20 M-6 -14 L0 -8 L6 -14 M-6 14 L0 8 L6 14" transform="rotate(${a})"/>`).join('')}</g>`,
+ firefly:c=>`<circle r="16" fill="${c}" opacity=".18"/><circle r="7" fill="${c}" opacity=".45"/><circle r="3" fill="#fff"/>`,
+ beach:c=>`<path d="M-34 8 q8.5 -10 17 0 t17 0 t17 0 t17 0" fill="none" stroke="${c}" stroke-width="3" opacity=".75"/><path d="M-6 -6 a8 8 0 0 1 16 0 l-8 12Z" fill="#ffe2c4" opacity=".85"/>`,
+ spin:c=>`<path d="M0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16" fill="none" stroke="${c}" stroke-width="2.6" opacity=".75"/>`,
+ tea:c=>`<path d="M-16 -2 H12 V8 a14 14 0 0 1 -28 0Z" fill="${c}" opacity=".75"/><path d="M12 0 a6 6 0 0 1 0 10" fill="none" stroke="${c}" stroke-width="3" opacity=".75"/><path d="M-8 -8 q-4 -6 0 -12 M2 -8 q-4 -6 0 -12" fill="none" stroke="#fff" stroke-width="2" opacity=".5" stroke-linecap="round"/>`,
+ paper:c=>`<path d="M-24 4 L26 -16 L4 18 L0 6Z" fill="${c}" opacity=".75"/><path d="M26 -16 L0 6" stroke="#fff" stroke-width="1.5" opacity=".6"/><path d="M-28 12 q-10 6 -20 2" fill="none" stroke="${c}" stroke-dasharray="3 4" stroke-width="2" opacity=".6"/>`,
+ carnival:c=>`<circle r="20" fill="none" stroke="${c}" stroke-width="2.5" opacity=".8"/>${[0,45,90,135].map(a=>`<path d="M-20 0 H20" stroke="${c}" stroke-width="1.5" opacity=".55" transform="rotate(${a})"/>`).join('')}${[0,60,120,180,240,300].map(a=>`<circle cx="20" r="4" fill="#ffe9b8" transform="rotate(${a})"/>`).join('')}<path d="M-9 32 L0 4 L9 32" fill="none" stroke="${c}" stroke-width="2.2" opacity=".7"/>`,
+ deepsea:c=>`<path d="M-16 0 a16 14 0 0 1 32 0Z" fill="${c}" opacity=".6"/><path d="M-10 0 q-4 10 0 20 M0 0 q4 10 0 22 M10 0 q-4 10 0 18" fill="none" stroke="${c}" stroke-width="2" opacity=".7" stroke-linecap="round"/>`,
+ lighthouse:c=>`<path d="M4 -16 L52 -32 L52 0Z" fill="${c}" opacity=".2"/><path d="M-8 24 L-5 -12 H5 L8 24Z" fill="#f4f1ff" opacity=".75"/><path d="M-6.5 4 H6.5 M-7.5 14 H7.5" stroke="#ff7eb0" stroke-width="3"/><circle cy="-16" r="5" fill="${c}"/>`,
+ petal:c=>[0,1,2].map(i=>`<ellipse cx="${i*16-16}" cy="${(i%2)*12-6}" rx="8" ry="4.5" fill="${c}" opacity=".75" transform="rotate(${30+i*40} ${i*16-16} ${(i%2)*12-6})"/>`).join(''),
+ zerog:c=>`<path d="M-20 18 C-6 4 6 -8 22 -20 C10 -6 2 6 -20 18Z" fill="${c}" opacity=".6"/><path d="M-20 18 L22 -20" stroke="#fff" stroke-width="1.2" opacity=".55"/>`,
+ constellation:c=>{const p=[[-24,10],[-8,-8],[8,0],[22,-16],[18,14]];return `<path d="M${p.map(q=>q.join(' ')).join(' L')}" fill="none" stroke="${c}" stroke-width="1.4" opacity=".6"/>`+p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.8" fill="#fff"/>`).join('')},
+ origin:c=>`<circle r="24" fill="${c}" opacity=".15"/><path d="M0 12 C-18 0 -14 -16 -4 -14 C-1 -13 0 -10 0 -8 C0 -10 1 -13 4 -14 C14 -16 18 0 0 12Z" fill="${c}" opacity=".85"/>`
+};
+const UNI=[
+ ['糖霜星雲宇宙','粉紅色的星雲像棉花糖一樣慢慢飄。','棉花糖星','#ff9cc6'],
+ ['水晶銀河宇宙','整條銀河都是會發光的水晶。','稜鏡星','#7fe8f2'],
+ ['迴音宇宙','在這裡呼吸，星星會輕輕回應你。','回聲星','#b9b5ff'],
+ ['鏡像宇宙','每顆星星都有一個安靜的倒影。','雙子湖星','#d7dcf2'],
+ ['夢境宇宙','星球都在打瞌睡，連彗星也走得很慢。','枕頭星','#ffc2a8'],
+ ['沙漏時間宇宙','時間在這裡流得特別慢，不用急。','金沙星','#ffe08a'],
+ ['極光宇宙','天空掛著會隨呼吸搖擺的光帶。','光帶星','#8cf0d0'],
+ ['泡泡海宇宙','整片太空都是會飄的透明泡泡。','汽水星','#9fe0ff'],
+ ['雲朵牧場宇宙','軟綿綿的雲在星星之間吃草。','綿羊雲星','#f4f1ff'],
+ ['音符宇宙','每顆星星都是一個輕柔的音符。','八音盒星','#ffb3d1'],
+ ['月光圖書館宇宙','漂浮的書頁記著每一次呼吸。','書頁星','#e9d7ff'],
+ ['彩虹橋宇宙','七色的光橋連接著每一顆星。','七色星','#ffd6a0'],
+ ['冰晶宇宙','雪花在無聲的太空裡慢慢轉。','雪花星','#cfefff'],
+ ['螢火蟲宇宙','成千上萬的微光一閃一閃地呼吸。','微光星','#fff3a8'],
+ ['星砂海灘宇宙','銀河的浪輕輕拍在星砂上。','貝殼星','#ffe2c4'],
+ ['慢速旋轉宇宙','所有星球都轉得很慢很慢。','陀螺星','#c8f5e4'],
+ ['香草茶宇宙','溫暖的星雲聞起來像一杯茶。','茶杯星','#f7d9b5'],
+ ['紙飛機宇宙','摺紙做的星艦在空中滑翔。','摺紙星','#e3e8ff'],
+ ['星光遊樂園宇宙','旋轉木馬在星空裡慢慢轉圈。','旋轉木馬星','#ffbcd9'],
+ ['深海星空宇宙','星星像珊瑚一樣在深處發光。','珊瑚星','#7fd8e8'],
+ ['晚安燈塔宇宙','一座燈塔為每個旅人留著燈。','燈塔星','#ffe9b8'],
+ ['花瓣雨宇宙','花瓣像流星雨一樣緩緩落下。','櫻花星','#ffc9de'],
+ ['無重力宇宙','什麼都輕飄飄的，連心事也是。','羽毛星','#dcd3ff'],
+ ['星座拼圖宇宙','把散落的星星拼回星座。','拼圖星','#b8e6ff'],
+ ['起源宇宙','回到一切開始的地方，最後一張地圖。','心之星','#ff7eb0']
+].map(([n,d,p,c],i)=>({n,d,p,c,sh:SH[i%SH.length],m:MK[i]}));
+function layout(sh,n,i=0){
+  const v=Math.floor(i/SH.length),flip=(i+v)%2===1,fq=[.85,.62,1.05,.74,.95][v],am=[135,145,120,150,128][v],ph=v*.9;
+  const P=[];for(let k=0;k<n;k++){let x,y;
+    if(sh==='snake4'||sh==='snake3'){const C=sh==='snake4'?4:3,row=Math.floor(k/C),c=k%C,col=row%2?C-1-c:c;x=C===4?62+col*92:80+col*120;y=row*96+(v%2?k%C*14:0)}
+    else if(sh==='wave'){x=200+am*Math.sin(k*fq+ph);y=k*58}
+    else if(sh==='zig'){const W=v%2?3:4,per=2*(W-1),b=k%per,col=b<W?b:per-b;x=W===4?62+col*92:80+col*120;y=k*58}
+    else {x=200+am*Math.sin(k*(fq*.7)+ph)*Math.cos(k*.17+v);y=k*60}
+    P.push([+(flip?400-x:x).toFixed(1),+(y+82).toFixed(1)])}
+  return P;
+}
+let PTS=[];
+const AL=[
+ {n:'波波',k:'果凍星人',c:'#8fd8ff',e:1,a:2,sh:0,s:'嗶嗶，你吐氣的時候，我也跟著變軟了。'},
+ {n:'咕嚕',k:'三眼雲朵族',c:'#f4f1ff',e:3,a:0,sh:2,s:'我們用三隻眼睛一起看你呼吸。'},
+ {n:'米可',k:'水晶觸角人',c:'#7fe8f2',e:2,a:2,sh:1,s:'你的呼吸讓我的觸角閃閃發亮。'},
+ {n:'嘟嘟',k:'泡泡星居民',c:'#ffb3d1',e:2,a:1,sh:0,s:'慢慢吐氣，泡泡才不會破掉喔。'},
+ {n:'啾啾',k:'月光水母',c:'#c9c4ff',e:2,a:0,sh:2,s:'在月光下漂浮，只要記得呼吸就好。'},
+ {n:'拉拉',k:'星環小精靈',c:'#ffe08a',e:1,a:1,sh:1,s:'跟我一起繞著星環轉一圈吧。'},
+ {n:'噗噗',k:'彗星尾巴族',c:'#ffc2a8',e:2,a:2,sh:2,s:'我跑得很快，但今天想跟你慢慢來。'},
+ {n:'歐歐',k:'迴音星人',c:'#b9b5ff',e:3,a:1,sh:0,s:'歐——你的呼吸聲好好聽。'},
+ {n:'皮皮',k:'糖霜行星人',c:'#ff9cc6',e:1,a:2,sh:1,s:'吸一口氣，有甜甜的星星味道。'},
+ {n:'呼呼',k:'星風族',c:'#d7f6ff',e:2,a:0,sh:1,s:'我是風做的，你吐氣時就是在跟我說話。'},
+ {n:'叮叮',k:'鈴鐺星人',c:'#ffd6a0',e:2,a:1,sh:2,s:'每次你吸氣，我的鈴鐺就輕輕響一下。'},
+ {n:'咪咪',k:'夢境貓星人',c:'#e9d7ff',e:2,a:2,sh:0,s:'呼嚕……我們一起放鬆一下。'}];
+const TT={star:{n:'星星格',d:'跟著節奏呼吸一輪'},neb:{n:'星雲格',d:'4-7-8 長吐氣，穿越星雲'},alien:{n:'外星人格',d:'呼吸一輪，和外星人交朋友'},hole:{n:'蟲洞格',d:'不數秒，隨自己的呼吸漂流 20 秒'},land:{n:'降落格',d:'最後一輪呼吸，降落新星球'}};
+
+const pad=n=>String(n).padStart(2,'0');
+const today=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayNum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+pad(t%60)};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+let S={mins:3,rk:'box',friends:[],days:[],dust:0,st:null};
+try{const o=JSON.parse(localStorage.getItem('cosmos-save')||'null');if(o&&typeof o==='object')S=Object.assign(S,o)}catch(e){}
+if(!DURS.includes(S.mins))S.mins=3;if(!RHY[S.rk])S.rk='box';
+const save=()=>{try{localStorage.setItem('cosmos-save',JSON.stringify(S))}catch(e){}};
+const U=()=>UNI[dayNum()%UNI.length];
+const L=()=>RHY[S.rk].s.reduce((a,b)=>a+b,0);
+const secOf=t=>t.type==='hole'?HOLE:t.type==='neb'?19:L();
+
+function gen(){
+  const r=rng(dayNum()*97+S.mins*7+L()),T=S.mins*60,n=Math.max(5,Math.round(T/L()));
+  const ty=Array(n).fill('star');ty[n-1]='land';
+  const free=()=>{const f=[];for(let i=1;i<n-1;i++)if(ty[i]==='star')f.push(i);return f};
+  const put=(type,k)=>{for(let j=0;j<k;j++){const f=free();if(!f.length)return;ty[f[Math.floor(r()*f.length)]]=type}};
+  put('alien',Math.max(1,Math.round(n/6)));put('neb',Math.floor(n/6));if(n>=7)put('hole',1);
+  const order=AL.map((a,i)=>i).sort(()=>r()-.5),un=order.filter(i=>!S.friends.includes(i)),pool=un.concat(order.filter(i=>S.friends.includes(i)));
+  let k=0;return ty.map(type=>({type,f:type==='alien'?pool[k++%pool.length]:null}));
+}
+function ensureDay(){
+  if(S.st&&S.st.day!==today())heroAt=null;
+  if(!S.st||S.st.day!==today()||S.st.v!==2){S.st={v:2,day:today(),u:S.days.length%UNI.length,round:Math.floor(S.days.length/UNI.length)+1,tiles:gen(),pos:0,done:false,got:[],dustToday:0,mins:S.mins};save()}
+}
+
+/* ---------- drawings ---------- */
+function alienSVG(a,known=true){
+  const c=known?a.c:'#3a3f6b',ink=known?'#1a1f45':'#555b8a';
+  const body=a.sh===1?`<rect x="-30" y="-20" width="60" height="54" rx="20" fill="${c}" stroke="${ink}" stroke-width="3"/>`:a.sh===2?`<path d="M0 -26 C26 -26 32 0 32 16 C32 32 18 36 0 36 C-18 36 -32 32 -32 16 C-32 0 -26 -26 0 -26Z" fill="${c}" stroke="${ink}" stroke-width="3"/>`:`<ellipse cx="0" cy="8" rx="32" ry="28" fill="${c}" stroke="${ink}" stroke-width="3"/>`;
+  const ant=[[],[[0]],[[-12],[12]]][a.a].map(([x])=>`<path d="M${x} -18 Q${x*1.6} -34 ${x*1.4} -40" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><circle cx="${x*1.4}" cy="-41" r="5" fill="${known?'#ff7eb0':'#555b8a'}"/>`).join('');
+  const ex=a.e===1?[0]:a.e===2?[-11,11]:[-15,0,15],er=a.e===1?10:a.e===2?7:5.5;
+  const eyes=known?ex.map(x=>`<circle cx="${x}" cy="4" r="${er}" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="${x+1}" cy="5" r="${er*.5}" fill="${ink}"/>`).join('')+`<ellipse cx="-20" cy="18" rx="6" ry="3.5" fill="#ff7eb0" opacity=".6"/><ellipse cx="20" cy="18" rx="6" ry="3.5" fill="#ff7eb0" opacity=".6"/><path d="M-6 20 q6 6 12 0" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`:`<text y="14" text-anchor="middle" font-size="26" fill="#8a90c0" font-family="Fredoka">?</text>`;
+  return `<svg viewBox="-50 -50 100 100" aria-hidden="true">${ant}${body}${eyes}</svg>`;
+}
+const ASTRO_IN=`<rect x="-60" y="-60" width="120" height="120" fill="#ffe9b8"/><circle r="40" fill="#fff" stroke="#1a1f45" stroke-width="4"/><rect x="-26" y="-18" width="52" height="34" rx="17" fill="#6fe0ee" stroke="#1a1f45" stroke-width="4"/><circle cx="-10" cy="-6" r="5" fill="#fff"/><circle cx="-26" cy="30" r="6" fill="#ff7eb0"/>`,ASTRO=`<svg viewBox="-60 -60 120 120">${ASTRO_IN}</svg>`;
+function tileIcon(t,col,base='#1b2152'){
+  const s=col;
+  if(t.type==='land')return `<circle r="30" fill="${s}" stroke="#fff" stroke-width="2.5"/><ellipse rx="44" ry="11" fill="none" stroke="#ffe9b8" stroke-width="3" transform="rotate(-18)"/><circle cx="-10" cy="-8" r="6" fill="rgba(255,255,255,.35)"/>`;
+  if(t.type==='neb')return `<circle r="24" fill="#2a1d48" stroke="#ff7eb0" stroke-width="2.5"/><circle cx="-7" cy="3" r="9" fill="#ff7eb0" opacity=".7"/><circle cx="6" cy="-4" r="10" fill="#ff9cc6" opacity=".6"/><circle cx="8" cy="7" r="7" fill="#ffc2dc" opacity=".7"/>`;
+  if(t.type==='alien')return `<circle r="24" fill="#123a4a" stroke="#6fe0ee" stroke-width="2.5"/><ellipse cy="4" rx="12" ry="10" fill="#6fe0ee"/><circle cx="-4" cy="3" r="2.6" fill="#123a4a"/><circle cx="4" cy="3" r="2.6" fill="#123a4a"/><path d="M-4 -5 l-4 -9 M4 -5 l4 -9" stroke="#6fe0ee" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(t.type==='hole')return `<circle r="24" fill="#05061a" stroke="#b9b5ff" stroke-width="2.5"/><circle r="15" fill="none" stroke="#b9b5ff" stroke-width="2" stroke-dasharray="6 5"/><circle r="6" fill="#b9b5ff" opacity=".7"/>`;
+  return `<circle r="24" fill="${base}" stroke="${col}" stroke-width="2.5"/><path d="M0 -11 L3.2 -3.5 L11 -3.4 L5 1.8 L7 10 L0 5.4 L-7 10 L-5 1.8 L-11 -3.4 L-3.2 -3.5Z" fill="#ffe9b8"/>`;
+}
+
+/* ---------- images ---------- */
+let imgs=[null,null,null,null];
+try{const a=JSON.parse(localStorage.getItem('breathe-imgs')||'[]');if(Array.isArray(a))imgs=[0,1,2,3].map(i=>typeof a[i]==='string'&&a[i].startsWith('data:image/')?a[i]:null)}catch(e){}
+const FB=[[0,3,1,2],[1,0,3,2],[2,3,0,1],[3,1,2,0]];
+const imgFor=i=>FB[i].map(j=>imgs[j]).find(Boolean)||null;
+function slots(){
+  $('slots').innerHTML=NAMES.map((n,i)=>`<label class="slot">${imgs[i]?'<img alt="">':`<span>＋<br>${n}</span>`}<span class="tag">${n}</span><input type="file" accept="image/*" data-i="${i}" aria-label="選擇${n}圖片">${imgs[i]?`<button class="x" data-x="${i}" aria-label="移除${n}圖片">×</button>`:''}</label>`).join('');
+  const ims=$('slots').querySelectorAll('img');let k=0;imgs.forEach(s=>{if(s)ims[k++].src=s});
+}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const r=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.86))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+const saveImgs=()=>{try{localStorage.setItem('breathe-imgs',JSON.stringify(imgs))}catch(e){}};
+
+/* ---------- board ---------- */
+const posOf=k=>PTS[k]||[200,60];
+const smooth=pts=>{let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i],my=(b+e)/2;d+=b===e?` L${c} ${e}`:` C${a} ${my} ${c} ${my} ${c} ${e}`}return d};
+const hue=c=>{const n=parseInt(c.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.02)return 240;const h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return Math.round(h*60)%360};
+const sky=(u,pre,H)=>{const h=hue(u.c);return `<defs><linearGradient id="${pre}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h} 48% 20%)"/><stop offset=".55" stop-color="hsl(${(h+25)%360} 45% 11%)"/><stop offset="1" stop-color="hsl(${(h+40)%360} 40% 6%)"/></linearGradient></defs><rect width="400" height="${H}" fill="url(#${pre}sky)"/>`};
+function scenery(u,i,P,H,count,dense=true){
+  const r=rng(i*131+7),f=MO[u.m];let s='';
+  for(let k=0;k<Math.round(H/(dense?4:24));k++)s+=`<circle cx="${(r()*400).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${(r()*1.3+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.55+.15).toFixed(2)}"/>`;
+  s+=`<g transform="translate(${P[0][0]>200?86:314} 64) scale(2.3)" opacity=".6">${f(u.c)}</g>`;
+  for(let k=0;k<count;k++){let x,y,t=0;do{x=24+r()*352;y=40+r()*(H-60);t++}while(t<14&&P.some(([a,b])=>Math.hypot(a-x,b-y)<54));
+    s+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${((r()-.5)*40).toFixed(0)}) scale(${(.75+r()*.6).toFixed(2)})" opacity="${(.6+r()*.4).toFixed(2)}">${f(u.c)}</g>`}
+  return s;
+}
+let heroAt=null;
+function renderMap(svg,pre){
+  const st=S.st,n=st.tiles.length,u=UNI[st.u];
+  PTS=layout(u.sh,n,st.u);const H=Math.max(...PTS.map(p=>p[1]))+80;
+  svg.setAttribute('viewBox',`0 0 400 ${H}`);
+  const base=`hsl(${hue(u.c)} 45% 15%)`,done=Math.min(st.pos,n);
+  const tiles=st.tiles.map((t,k)=>{const[x,y]=PTS[k],past=k<done;
+    return `<g transform="translate(${x} ${y})" opacity="${past||k===st.pos?1:.75}">${k===st.pos&&!st.done?`<circle r="32" fill="none" stroke="#ff7eb0" stroke-width="2" class="cur"/>`:''}${tileIcon(t,u.c,base)}${past&&t.type!=='land'?`<circle cx="17" cy="-17" r="8" fill="#ff7eb0"/><path d="M13 -17 l3 3 l5 -6" fill="none" stroke="#3b0a22" stroke-width="2.2" stroke-linecap="round"/>`:''}</g>`}).join('');
+  const hi=heroAt!=null&&heroAt<n?heroAt:Math.min(st.pos,n-1),[hx,hy]=PTS[hi],src=imgFor(0);
+  const hero=`<g class="hero" style="transform:translate(${hx}px,${hy-30}px)"><g class="hs"><circle r="38" fill="${u.c}" opacity=".28"/><circle r="28" fill="#fff" stroke="#ff7eb0" stroke-width="3"/><clipPath id="${pre}hc"><circle r="25"/></clipPath>${src?`<image class="himg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#${pre}hc)"/>`:`<g clip-path="url(#${pre}hc)"><g transform="scale(.42)">${ASTRO_IN}</g></g>`}</g></g>`;
+  svg.innerHTML=sky(u,pre,H)+scenery(u,st.u,PTS,H,Math.round(H/62))+`<path d="${smooth(PTS)}" fill="none" stroke="${u.c}" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>`+tiles+hero;
+  if(src)svg.querySelector('.himg').setAttribute('href',src);
+  if(pre==='p'){const h=hue(u.c);$('ov').style.background=`linear-gradient(180deg,hsl(${h} 48% 20%),hsl(${(h+25)%360} 45% 11%) 55%,hsl(${(h+40)%360} 40% 6%))`;
+    const P2=[[200,330],[200,470]];$('pbg').innerHTML=scenery(u,st.u+50,P2,800,10).replace(/<g transform="translate\(\d+ 64\) scale\(2\.3\)"[^]*?<\/g>/,'');}
+}
+function board(){renderMap($('map'),'m');renderMap($('pmap'),'p')}
+function heroImg(i){const s=imgFor(i),im=$('pmap').querySelector('.himg');if(s&&im)im.setAttribute('href',s)}
+function follow(sm){const w=$('pmapw'),svg=$('pmap');if($('ov').hidden||!PTS.length)return;const n=S.st.tiles.length,hi=heroAt!=null&&heroAt<n?heroAt:Math.min(S.st.pos,n-1),y=PTS[hi][1]/svg.viewBox.baseVal.height*svg.clientHeight;w.scrollTo({top:Math.max(0,y-w.clientHeight*.38),behavior:sm?'smooth':'auto'})}
+function hop(from,to){
+  const[a,b]=posOf(from),[c,d]=posOf(to);heroAt=to;
+  const k0=`translate(${a}px,${b-30}px)`,k1=`translate(${(a+c)/2}px,${Math.min(b,d)-86}px)`,k2=`translate(${c}px,${d-30}px)`;
+  for(const svg of[$('pmap'),$('map')]){const g=svg.querySelector('.hero');if(!g)continue;try{g.animate([{transform:k0},{transform:k1,offset:.45},{transform:k2}],{duration:760,easing:'ease-in-out'})}catch(e){}g.style.transform=k2}
+  setTimeout(()=>follow(true),200);setTimeout(board,820);
+}
+
+function panel(){
+  const st=S.st,n=st.tiles.length,u=UNI[st.u];
+  $('uName').textContent=`第 ${st.u+1} / ${UNI.length} 張地圖：${u.n}${st.round>1?`（第 ${st.round} 輪）`:''}`;$('uDesc').textContent=u.d;
+  $('pPos').textContent=Math.min(st.pos,n);$('pAll').textContent=n;
+  const left=st.tiles.slice(st.pos).reduce((a,t)=>a+secOf(t),0);$('pLeft').textContent=fmt(left);
+  $('pBar').style.width=(100*Math.min(st.pos,n)/n)+'%';
+  const lock=st.pos>0&&!st.done;
+  $('durs').innerHTML=DURS.map(m=>`<button class="chip num" data-m="${m}" aria-pressed="${m===S.mins}" ${lock?'disabled':''}>${m} 分鐘</button>`).join('');
+  $('rhys').innerHTML=Object.entries(RHY).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===S.rk}">${v.n}</button>`).join('');
+  $('durHint').textContent=lock?'旅程走到一半，今天的長度不能再改；明天出發前可以重新選。':'';
+  $('status').textContent=st.done?`今天的旅程完成了，已降落在${u.p}。明天會開啟第 ${(st.u+1)%UNI.length+1} 張地圖：${UNI[(st.u+1)%UNI.length].n}。`:st.pos===0?`今天要穿越 ${n} 格，終點是${u.p}。每一格就是一輪呼吸。`:`旅程進行中，下一格是${TT[st.tiles[st.pos].type].n}。`;
+  $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;
+  $('legend').innerHTML=Object.entries(TT).map(([k,v])=>`<div><svg viewBox="-46 -46 92 92">${tileIcon({type:k},u.c)}</svg><span><b>${v.n}</b>${v.d}</span></div>`).join('');
+}
+function friends(){$('friends').innerHTML=AL.map((a,i)=>{const k=S.friends.includes(i);return `<div class="fr ${k?'':'no'}">${alienSVG(a,k)}<b>${k?a.n:'？？？'}</b><span>${k?a.k:'還沒遇見'}</span></div>`}).join('')}
+function galaxy(){
+  const g=$('galaxy');let s='';const r=rng(42);for(let i=0;i<70;i++)s+=`<circle cx="${(r()*400-200).toFixed(1)}" cy="${(r()*240-120).toFixed(1)}" r="${(r()*1.2+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.5+.2).toFixed(2)}"/>`;
+  s+=`<circle r="18" fill="#ffe9b8"/><circle r="30" fill="#ffe9b8" opacity=".15"/>`;
+  S.days.forEach((d,k)=>{const a=k*2.4,rad=34+k*2.6,x=Math.cos(a)*rad*1.5,y=Math.sin(a)*rad*.62,c=(UNI[d.u]||UNI[0]).c,sz=5+(k%3)*1.5;
+    s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz}" fill="${c}"/>`;if(k%7===6)s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${sz+6}" ry="3" fill="none" stroke="#ffe9b8" stroke-width="1.5"/>`});
+  if(!S.days.length)s+=`<text y="62" text-anchor="middle" fill="#aeb4d8" font-size="14">完成第一天的旅程，這裡會出現第一顆行星</text>`;
+  g.innerHTML=s;
+  $('sDays').textContent=S.days.length;$('sDust').textContent=S.dust;
+  const set=new Set(S.days.map(d=>d.d));let d=new Date(),k=0;if(!set.has(today(d)))d.setDate(d.getDate()-1);while(set.has(today(d))){k++;d.setDate(d.getDate()-1)}
+  $('sStreak').textContent=k;
+}
+function maps(){
+  const doneN=S.days.length,cur=S.st.u,inRound=doneN%UNI.length,fullRounds=Math.floor(doneN/UNI.length);
+  $('mapsSub').textContent=`已完成 ${fullRounds?UNI.length:inRound} / ${UNI.length} 張${fullRounds?`，已繞完 ${fullRounds} 輪多重宇宙`:''}。每天開啟下一張。`;
+  $('maps').innerHTML=UNI.map((u,i)=>{const ok=(fullRounds>0&&i!==cur)||i<inRound||(i===cur&&S.st.done),now=i===cur&&!S.st.done,lock=!ok&&!now;
+    const P=layout(u.sh,10,i),H=Math.max(...P.map(p=>p[1]))+60;
+    const body=lock?`<rect width="400" height="${H}" fill="#151a3a"/><g transform="translate(200 ${H/2}) scale(3)" opacity=".18">${MO[u.m]('#8a90c0')}</g>`:sky(u,'mp'+i,H)+scenery(u,i,P,H,4,false)+`<path d="${smooth(P)}" fill="none" stroke="${u.c}" stroke-width="8" stroke-linecap="round" opacity=".6"/>`+P.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===9?28:15}" fill="${k===9?u.c:'#0d1230'}" stroke="${u.c}" stroke-width="5"/>`).join('');
+    return `<div class="mp ${lock?'lock':''} ${now?'now':''}"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg><div><span class="num">${i+1}</span><b>${lock?'尚未開啟':u.n}</b><em>${ok?'已完成':now?'今天的地圖':'——'}</em></div></div>`}).join('');
+}
+function all(){ensureDay();board();panel();maps();friends();galaxy()}
+
+/* ---------- turn engine ---------- */
+let run=false,el=0,last=0,raf=0,ph=-1,cur=null,ac=null,wait=0,inEvent=false;
+const CIRC=2*Math.PI*104;$('ring').style.strokeDasharray=CIRC;
+function tone(i){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=TONES[i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)}catch(e){}}
+function setOrb(i){const s=imgFor(i);if(s){$('orb').innerHTML='<img alt="">';$('orb').firstChild.src=s}else $('orb').innerHTML=ASTRO}
+const phases=t=>(t.type==='neb'?NEB:RHY[S.rk].s).map((s,i)=>({i,s})).filter(p=>p.s>0);
+const MIN=.62,MAX=1;
+function openOv(){$('ov').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>follow(false))}
+function closeOv(){if(inEvent)cur=null;pause();inEvent=false;$('ov').hidden=true;document.body.style.overflow='';const h=$('map').querySelector('.hero');if(h)h.scrollIntoView({block:'center',behavior:'smooth'})}
+let awarded=false;
+function setupTurn(){
+  const st=S.st,t=st.tiles[st.pos],u=UNI[st.u];
+  cur=t;el=0;ph=-1;inEvent=false;awarded=false;$('ev').classList.add('off');
+  $('ovU').textContent=`${u.n}．第 ${st.pos+1} / ${st.tiles.length} 格`;
+  $('ovT').textContent=TT[t.type].n+'．'+(t.type==='alien'?'外星人在等你，陪牠呼吸一輪':TT[t.type].d);
+  setOrb(t.type==='hole'?3:0);
+}
+function begin(){
+  const st=S.st;if(st.done&&!(cur&&awarded&&!inEvent))return;
+  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{ac&&ac.resume()}catch(e){}
+  openOv();
+  if(!cur||inEvent)setupTurn();
+  run=true;last=performance.now();$('ovGo').textContent='暫停';raf=requestAnimationFrame(tick);
+}
+function pause(){if(!run)return;run=false;cancelAnimationFrame(raf);$('ovGo').textContent='繼續';$('ovS').textContent='已暫停，準備好再繼續'}
+function tick(now){el+=(now-last)/1000;last=now;const tot=secOf(cur);if(el>=tot){endTurn();return}draw(tot);raf=requestAnimationFrame(tick)}
+function draw(tot){
+  $('ring').style.strokeDashoffset=CIRC*(1-el/tot);
+  const hs=$('pmap').querySelector('.hs');
+  if(cur.type==='hole'){const s=.8+.08*Math.sin(el*Math.PI/3);$('orb').style.transform=`scale(${s.toFixed(3)}) rotate(${(el*6).toFixed(1)}deg)`;if(hs)hs.style.transform=`scale(${(s+.15).toFixed(3)}) rotate(${(el*6).toFixed(1)}deg)`;
+    if(ph!==9){ph=9;heroImg(3);$('ovP').textContent='漂流中';$('ovS').textContent='不用數，自然地呼吸，觀察空氣進出就好'}$('ovC').textContent=Math.ceil(tot-el);
+    if(!awarded&&el>tot-6)award();return}
+  const q=phases(cur),L=q.reduce((a,p)=>a+p.s,0);let r=el%L,p;for(p of q){if(r<p.s)break;r-=p.s}
+  const f=Math.min(1,r/p.s),e=.5-Math.cos(Math.PI*f)/2,s=p.i===0?MIN+(MAX-MIN)*e:p.i===1?MAX:p.i===2?MAX-(MAX-MIN)*e:MIN;
+  $('orb').style.transform=`scale(${s.toFixed(3)})`;
+  if(hs)hs.style.transform=`scale(${(.8+.45*(s-MIN)/(MAX-MIN)).toFixed(3)})`;
+  if(p.i!==ph){ph=p.i;tone(p.i);setOrb(p.i);heroImg(p.i);$('ovP').textContent=NAMES[p.i];$('ovS').textContent=SUBS[p.i]}
+  $('ovC').textContent=Math.max(1,Math.ceil(p.s-r));
+  if(!awarded&&p===q[q.length-1])award();
+}
+/* reward shows during the last phase, while breathing continues */
+function award(){
+  awarded=true;const st=S.st,t=cur,u=UNI[st.u];
+  st.pos++;let title='',text='',art='';
+  const gain=t.type==='neb'?2:t.type==='land'?3:1;st.dustToday+=gain;S.dust+=gain;
+  if(t.type==='alien'){const a=AL[t.f],isNew=!S.friends.includes(t.f);if(isNew)S.friends.push(t.f);st.got.push(t.f);
+    art=alienSVG(a,true);title=`${isNew?'新朋友！':'又見面了！'}${a.n}（${a.k}）`;text=`「${a.s}」`}
+  else if(t.type==='neb'){title='穿越了星雲';text=`收集到 ${gain} 顆星塵`}
+  else if(t.type==='hole'){title='從蟲洞漂流出來';text='你來到這個宇宙另一個安靜的角落'}
+  else if(t.type==='land'){title=`降落在${u.p}！`;text=`今天的旅程完成了，收集 ${st.dustToday} 顆星塵`}
+  else {title='點亮一顆星星';text=`收集到 1 顆星塵，下一格往前跳`}
+  if(st.pos>=st.tiles.length){st.done=true;if(!S.days.some(d=>d.d===st.day))S.days.push({d:st.day,u:st.u})}
+  save();panel();maps();friends();galaxy();
+  $('ev').innerHTML=`${art||`<svg viewBox="-46 -46 92 92" aria-hidden="true">${tileIcon(t,u.c)}</svg>`}<div><b>${esc(title)}</b><p>${esc(text)}</p></div>`;$('ev').classList.remove('off');
+}
+function endTurn(){
+  if(!awarded)award();
+  const st=S.st;
+  if(st.done){
+    run=false;cancelAnimationFrame(raf);inEvent=true;heroAt=null;board();
+    $('orb').style.transform='scale(.86)';setOrb(3);$('ring').style.strokeDashoffset=0;
+    $('ovP').textContent='旅程完成';$('ovC').textContent='';$('ovS').textContent=`今天呼吸了 ${st.tiles.length} 輪，星系多了一顆新行星`;
+    $('ovT').textContent=`降落在${UNI[st.u].p}`;$('ovGo').textContent='看看我的星系';return}
+  hop(st.pos-1,st.pos);setupTurn();last=performance.now();raf=requestAnimationFrame(tick);
+}
+
+/* ---------- events ---------- */
+$('start').addEventListener('click',begin);
+$('again').addEventListener('click',()=>{heroAt=null;S.st.pos=0;S.st.done=false;S.st.dustToday=0;cur=null;inEvent=false;save();all();begin()});
+$('ovGo').addEventListener('click',()=>{if(S.st.done&&inEvent){closeOv();document.querySelector('.gal').scrollIntoView({behavior:'smooth'});return}
+  if(run)pause();else begin()});
+$('ovX').addEventListener('click',closeOv);
+$('durs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;S.mins=+b.dataset.m;if(S.st&&S.st.pos===0&&!S.st.done)S.st=null;cur=null;save();all()});
+$('rhys').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.rk=b.dataset.r;if(S.st&&S.st.pos===0&&!S.st.done){S.st=null;cur=null}else if(cur&&!awarded){cur=null}save();all()});
+for(const[t,o,p,q]of[['tabA','tabB','paneA','paneB'],['tabB','tabA','paneB','paneA']])$(t).addEventListener('click',()=>{$(t).setAttribute('aria-selected','true');$(o).setAttribute('aria-selected','false');$(p).hidden=false;$(q).hidden=true});
+$('slots').addEventListener('change',async e=>{const t=e.target;if(!t.files||!t.files[0])return;try{imgs[+t.dataset.i]=await shrink(t.files[0])}catch(err){return}saveImgs();slots();board()});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;e.preventDefault();imgs[+b.dataset.x]=null;saveImgs();slots();board()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();if($('ov').hidden)begin();else $('ovGo').click()}else if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause()});
+
+slots();all();
+}
+</script>
+</body>
+</html>
