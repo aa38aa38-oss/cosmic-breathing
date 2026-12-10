@@ -277,7 +277,7 @@ const UNI=[
  ['無重力宇宙','什麼都輕飄飄的，連心事也是。','羽毛星','#dcd3ff'],
  ['星座拼圖宇宙','把散落的星星拼回星座。','拼圖星','#b8e6ff'],
  ['起源宇宙','回到一切開始的地方，最後一張地圖。','心之星','#ff7eb0']
-].map(([n,d,p,c],i)=>({n,d,p,c,sh:SH[i%SH.length],m:MK[i]}));
+].map(([n,d,p,c],i)=>{const o=[16, 9, 19, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 20, 21, 22, 23, 24][i];return {n,d,p,c,o,sh:SH[o%SH.length],m:MK[i]}});
 function layout(sh,n,i=0){
   const v=Math.floor(i/SH.length),flip=(i+v)%2===1,fq=[.85,.62,1.05,.74,.95][v],am=[135,145,120,150,128][v],ph=v*.9;
   const P=[];for(let k=0;k<n;k++){let x,y;
@@ -388,7 +388,7 @@ function scenery(u,i,P,H,count,dense=true){
 let heroAt=null;
 function renderMap(svg,pre){
   const st=S.st,n=st.tiles.length,u=UNI[st.u];
-  PTS=layout(u.sh,n,st.u);const H=Math.max(...PTS.map(p=>p[1]))+80;
+  PTS=layout(u.sh,n,u.o);const H=Math.max(...PTS.map(p=>p[1]))+80;
   svg.setAttribute('viewBox',`0 0 400 ${H}`);
   const base=`hsl(${hue(u.c)} 45% 15%)`,done=Math.min(st.pos,n);
   const tiles=st.tiles.map((t,k)=>{const[x,y]=PTS[k],past=k<done;
@@ -444,7 +444,7 @@ function maps(){
   const doneN=S.days.length,cur=S.st.u,inRound=doneN%UNI.length,fullRounds=Math.floor(doneN/UNI.length);
   $('mapsSub').textContent=`已完成 ${fullRounds?UNI.length:inRound} / ${UNI.length} 張${fullRounds?`，已繞完 ${fullRounds} 輪多重宇宙`:''}。每天開啟下一張。`;
   $('maps').innerHTML=UNI.map((u,i)=>{const ok=(fullRounds>0&&i!==cur)||i<inRound||(i===cur&&S.st.done),now=i===cur&&!S.st.done,lock=!ok&&!now;
-    const P=layout(u.sh,10,i),H=Math.max(...P.map(p=>p[1]))+60;
+    const P=layout(u.sh,10,u.o),H=Math.max(...P.map(p=>p[1]))+60;
     const body=lock?`<rect width="400" height="${H}" fill="#151a3a"/><g transform="translate(200 ${H/2}) scale(3)" opacity=".18">${MO[u.m]('#8a90c0')}</g>`:(mapImg(i)?`<image href="${mapImg(i)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="xMidYMid slice"/><rect width="400" height="${H}" fill="#070a1e" opacity=".2"/>`:sky(u,'mp'+i,H)+scenery(u,i,P,H,4,false))+`<path d="${smooth(P)}" fill="none" stroke="${u.c}" stroke-width="8" stroke-linecap="round" opacity=".6"/>`+P.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===9?28:15}" fill="${k===9?u.c:'#0d1230'}" stroke="${u.c}" stroke-width="5"/>`).join('');
     return `<div class="mp ${lock?'lock':''} ${now?'now':''}"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg><div><span class="num">${i+1}</span><b>${lock?'尚未開啟':u.n}</b><em>${ok?'已完成':now?'今天的地圖':'——'}</em></div></div>`}).join('');
 }
