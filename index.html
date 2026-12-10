@@ -281,7 +281,7 @@ const UNI=[
 function layout(sh,n,i=0){
   const v=Math.floor(i/SH.length),flip=(i+v)%2===1,fq=[.85,.62,1.05,.74,.95][v],am=[135,145,120,150,128][v],ph=v*.9;
   const P=[];for(let k=0;k<n;k++){let x,y;
-    if(sh==='snake4'||sh==='snake3'){const C=sh==='snake4'?4:3,row=Math.floor(k/C),c=k%C,col=row%2?C-1-c:c;x=C===4?62+col*92:80+col*120;y=row*96+(v%2?k%C*14:0)}
+    if(sh==='snake4'||sh==='snake3'){const C=sh==='snake4'?4:3,row=Math.floor(k/C),c=k%C,col=row%2?C-1-c:c;x=C===4?62+col*92:80+col*120;y=row*104+22*Math.sin(col*1.7+row*2.1+v)}
     else if(sh==='wave'){x=200+am*Math.sin(k*fq+ph);y=k*58}
     else if(sh==='zig'){const W=v%2?3:4,per=2*(W-1),b=k%per,col=b<W?b:per-b;x=W===4?62+col*92:80+col*120;y=k*58}
     else {x=200+am*Math.sin(k*(fq*.7)+ph)*Math.cos(k*.17+v);y=k*60}
@@ -444,8 +444,8 @@ function maps(){
   const doneN=S.days.length,cur=S.st.u,inRound=doneN%UNI.length,fullRounds=Math.floor(doneN/UNI.length);
   $('mapsSub').textContent=`已完成 ${fullRounds?UNI.length:inRound} / ${UNI.length} 張${fullRounds?`，已繞完 ${fullRounds} 輪多重宇宙`:''}。每天開啟下一張。`;
   $('maps').innerHTML=UNI.map((u,i)=>{const ok=(fullRounds>0&&i!==cur)||i<inRound||(i===cur&&S.st.done),now=i===cur&&!S.st.done,lock=!ok&&!now;
-    const P=layout(u.sh,10,u.o),H=Math.max(...P.map(p=>p[1]))+60;
-    const body=lock?`<rect width="400" height="${H}" fill="#151a3a"/><g transform="translate(200 ${H/2}) scale(3)" opacity=".18">${MO[u.m]('#8a90c0')}</g>`:(mapImg(i)?`<image href="${mapImg(i)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="xMidYMid slice"/><rect width="400" height="${H}" fill="#070a1e" opacity=".2"/>`:sky(u,'mp'+i,H)+scenery(u,i,P,H,4,false))+`<path d="${smooth(P)}" fill="none" stroke="${u.c}" stroke-width="8" stroke-linecap="round" opacity=".6"/>`+P.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===9?28:15}" fill="${k===9?u.c:'#0d1230'}" stroke="${u.c}" stroke-width="5"/>`).join('');
+    const R=layout(u.sh,10,u.o),H=500,xs=R.map(p=>p[0]),ys=R.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),sc=Math.min(300/Math.max(1,x1-x0),380/Math.max(1,y1-y0),1.4),P=R.map(([x,y])=>[+(200+(x-(x0+x1)/2)*sc).toFixed(1),+(250+(y-(y0+y1)/2)*sc).toFixed(1)]);
+    const body=lock?`<rect width="400" height="${H}" fill="#151a3a"/><g transform="translate(200 ${H/2}) scale(3)" opacity=".18">${MO[u.m]('#8a90c0')}</g>`:(mapImg(i)?`<image href="${mapImg(i)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="xMidYMid slice"/><rect width="400" height="${H}" fill="#070a1e" opacity=".2"/>`:sky(u,'mp'+i,H)+scenery(u,i,P,H,4,false))+`<path d="${smooth(P)}" fill="none" stroke="${u.c}" stroke-width="6" stroke-linecap="round" opacity=".6"/>`+P.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===9?22:12}" fill="${k===9?u.c:'#0d1230'}" stroke="${u.c}" stroke-width="4"/>`).join('');
     return `<div class="mp ${lock?'lock':''} ${now?'now':''}"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg><div><span class="num">${i+1}</span><b>${lock?'尚未開啟':u.n}</b><em>${ok?'已完成':now?'今天的地圖':'——'}</em></div></div>`}).join('');
 }
 function all(){ensureDay();board();panel();maps();friends();galaxy()}
