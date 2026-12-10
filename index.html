@@ -14,6 +14,7 @@
    LAYOUT: title and today's universe, panel with start and settings, the map, then friends and my galaxy */
 :root{color-scheme:dark;--bg:#0d1230;--ink:#f4f1ff;--soft:#aeb4d8;--rose:#ff7eb0;--cyan:#6fe0ee;--cream:#ffe9b8;--panel:rgba(244,241,255,.06);--line:rgba(244,241,255,.16)}
 *{box-sizing:border-box;min-width:0}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(13,18,48,.35),rgba(13,18,48,.7)),url(web/ui_home.webp) center/cover}
 body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(circle at 12% 6%,rgba(255,126,176,.2),transparent 38%),radial-gradient(circle at 90% 26%,rgba(111,224,238,.13),transparent 42%),var(--bg);background-attachment:fixed}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
 .in{max-width:1120px;margin:0 auto}
@@ -60,6 +61,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .bar{height:8px;border-radius:9px;background:rgba(244,241,255,.1);margin:12px 0 16px;overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--rose));border-radius:9px;transition:width .6s}
 #status{margin:0 0 14px;color:var(--soft);font-size:15px}
+#pSum{margin:-6px 0 14px}
 .acts{display:flex;gap:10px;flex-wrap:wrap}
 .panel h2{font-size:15px;font-weight:500;color:var(--soft);margin:0 0 10px}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 14px;font-size:14px;color:var(--soft)}
@@ -83,9 +85,9 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
   <div class="board"><svg id="map" viewBox="0 0 400 400" role="img" aria-label="今天的星圖"></svg></div>
   <div class="panel">
     <div class="card">
-      <div class="prog"><span>進度 <b id="pPos" class="num">0</b> / <b id="pAll" class="num">0</b> 格</span><span>約 <b id="pLeft" class="num">3:00</b></span></div>
+      <div class="prog"><span>進度 <b id="pPos" class="num">0</b> / <b id="pAll" class="num">0</b> 格</span><span>還剩 <b id="pLeft" class="num">3:00</b></span></div>
       <div class="bar"><i id="pBar" style="width:0"></i></div>
-      <p id="status"></p>
+      <p id="status"></p><p class="hint num" id="pSum"></p>
       <div class="acts"><button class="go" id="start">出發</button><button class="ghost" id="again" hidden>再走一次</button></div>
     </div>
     <div class="tabs" role="tablist"><button role="tab" id="tabA" aria-selected="true" aria-controls="paneA">旅程</button><button role="tab" id="tabB" aria-selected="false" aria-controls="paneB">設定</button></div>
@@ -97,6 +99,8 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
     <section><h2>主角圖片（用你自己的圖）</h2><div class="slots" id="slots"></div>
       <p class="hint">第一張也是星圖上的主角。沒放圖的動作會用其他張代替。圖片只存在這個瀏覽器裡。</p></section>
     <section><h2>格子說明</h2><div class="legend" id="legend"></div></section>
+    <section><h2>預覽全部內容</h2><div class="acts"><button class="ghost" id="cheat">完全破關</button><button class="ghost" id="unCheat" hidden>還原原本進度</button></div>
+      <p class="hint" id="cheatHint">一鍵解鎖 25 張地圖和 12 位外星朋友，原本的進度會先備份，隨時可以還原。</p></section>
     </div>
   </div>
 </div></main>
@@ -129,6 +133,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .st{border-top:1px solid var(--line);padding-top:10px}
 .st .num{font-size:clamp(30px,5vw,44px);font-weight:500;line-height:1.05;color:var(--cream)}
+.dusti{width:.9em;height:.9em;vertical-align:-.08em;margin-right:4px}
 .st div:last-child{font-size:14px;color:var(--soft)}
 .note{font-size:14px;color:var(--soft);margin:28px 0 0}
 </style>
@@ -188,7 +193,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 </style>
 <div class="play" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
   <svg class="pbg" id="pbg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
-  <div class="ptop"><p id="ovU"></p><h2 id="ovT"></h2></div>
+  <div class="ptop"><p id="ovU"></p><h2 id="ovT"></h2><p id="ovTm" class="num" style="margin-top:2px"></p></div>
   <div class="pmapbox"><div class="pmapw" id="pmapw"><svg id="pmap" viewBox="0 0 400 400" aria-label="星圖"></svg></div><div class="ev off" id="ev"></div></div>
   <div class="center">
       <div class="orbw"><svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="104" fill="none" stroke="rgba(244,241,255,.14)" stroke-width="8"/><circle id="ring" r="104" fill="none" stroke="#ff7eb0" stroke-width="8" stroke-linecap="round" transform="rotate(-90)"/></svg><div class="orb" id="orb"></div></div>
@@ -199,6 +204,18 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
   </div>
 </div>
 
+<style>
+.fd{position:fixed;inset:0;z-index:30;background:rgba(5,8,28,.8);display:grid;place-items:center;padding:24px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fd[hidden]{display:none}
+.fdc{background:rgba(244,241,255,.08);border:1px solid var(--line);border-radius:28px;padding:20px;text-align:center;max-width:340px}
+.fdc img{width:min(70vw,260px);height:auto;display:block;margin:0 auto 8px}
+.fdc b{display:block;font-size:20px;color:var(--cream)}
+.fdc p{margin:6px 0 12px;color:var(--soft)}
+.fr:not(.no){cursor:pointer}
+body.prev .mp{cursor:pointer}
+body.prev .mp:hover{border-color:var(--rose)}
+</style>
+<div class="fd" id="fd" hidden role="dialog" aria-modal="true"><div class="fdc"><img id="fdImg" alt=""><b id="fdName"></b><p id="fdSay"></p><button class="ghost">關閉</button></div></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -317,7 +334,7 @@ function ensureDay(){
 }
 
 /* ---------- drawings ---------- */
-const NMAP=22,TIMG={star:'star',neb:'nebula',alien:'alien',hole:'hole',land:'land'};
+const NMAP=25,TIMG={star:'star',neb:'nebula',alien:'alien',hole:'hole',land:'land'};
 const mapImg=i=>i<NMAP?`web/map${String(i+1).padStart(2,'0')}.webp`:null;
 const alienImg=(i,known=true)=>`<img class="aimg${known?'':' unk'}" src="web/a${String(i+1).padStart(2,'0')}.webp" alt="" loading="lazy">`;
 function bgImg(u,i,pre,H){const src=mapImg(i);if(!src)return null;let s='';const h=711;for(let y=0,k=0;y<H;y+=h,k++)s+=k%2?`<image href="${src}" x="0" y="${-y-2*h}" width="400" height="${h}" transform="scale(1,-1)" preserveAspectRatio="none"/>`:`<image href="${src}" x="0" y="${y}" width="400" height="${h}" preserveAspectRatio="none"/>`;return s+`<rect width="400" height="${H}" fill="#070a1e" opacity=".18"/>`}
@@ -399,6 +416,8 @@ function panel(){
   $('pPos').textContent=Math.min(st.pos,n);$('pAll').textContent=n;
   const left=st.tiles.slice(st.pos).reduce((a,t)=>a+secOf(t),0);$('pLeft').textContent=fmt(left);
   $('pBar').style.width=(100*Math.min(st.pos,n)/n)+'%';
+  const cnt={};st.tiles.forEach(t=>cnt[t.type]=(cnt[t.type]||0)+1);const T=totalSec();
+  $('pSum').textContent=Object.keys(TT).filter(k=>cnt[k]).map(k=>`${TT[k].n} ${cnt[k]} × ${secOf({type:k})} 秒`).join(' + ')+` = ${T} 秒，${n} 格共 ${Math.floor(T/60)} 分 ${T%60} 秒`;
   const lock=st.pos>0&&!st.done;
   $('durs').innerHTML=DURS.map(m=>`<button class="chip num" data-m="${m}" aria-pressed="${m===S.mins}" ${lock?'disabled':''}>${m} 分鐘</button>`).join('');
   $('rhys').innerHTML=Object.entries(RHY).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===S.rk}">${v.n}</button>`).join('');
@@ -407,15 +426,17 @@ function panel(){
   $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;
   $('legend').innerHTML=Object.entries(TT).map(([k,v])=>`<div><svg viewBox="-46 -46 92 92">${tileIcon({type:k},u.c)}</svg><span><b>${v.n}</b>${v.d}</span></div>`).join('');
 }
+function totalSec(){return S.st.tiles.reduce((a,t)=>a+secOf(t),0)}
+function clock(){if(!cur)return;const st=S.st,T=totalSec(),idx=awarded?st.pos-1:st.pos,rest=st.tiles.slice(idx+1).reduce((a,t)=>a+secOf(t),0)+Math.max(0,secOf(cur)-el),pass=Math.max(0,Math.floor(T-rest));$('ovTm').textContent=`計時 ${fmt(pass)} ／ 共 ${fmt(T)}．還剩 ${fmt(T-pass)}`}
 function friends(){$('friends').innerHTML=AL.map((a,i)=>{const k=S.friends.includes(i);return `<div class="fr ${k?'':'no'}">${alienImg(i,k)}<b>${k?a.n:'？？？'}</b><span>${k?a.k:'還沒遇見'}</span></div>`}).join('')}
 function galaxy(){
   const g=$('galaxy');let s='';const r=rng(42);for(let i=0;i<70;i++)s+=`<circle cx="${(r()*400-200).toFixed(1)}" cy="${(r()*240-120).toFixed(1)}" r="${(r()*1.2+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.5+.2).toFixed(2)}"/>`;
-  s+=`<circle r="18" fill="#ffe9b8"/><circle r="30" fill="#ffe9b8" opacity=".15"/>`;
+  s=`<image href="web/ui_galaxy.webp" x="-214" y="-120" width="428" height="240" preserveAspectRatio="xMidYMid slice"/>`;
   S.days.forEach((d,k)=>{const a=k*2.4,rad=34+k*2.6,x=Math.cos(a)*rad*1.5,y=Math.sin(a)*rad*.62,c=(UNI[d.u]||UNI[0]).c,sz=5+(k%3)*1.5;
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz}" fill="${c}"/>`;if(k%7===6)s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${sz+6}" ry="3" fill="none" stroke="#ffe9b8" stroke-width="1.5"/>`});
   if(!S.days.length)s+=`<text y="62" text-anchor="middle" fill="#aeb4d8" font-size="14">完成第一天的旅程，這裡會出現第一顆行星</text>`;
   g.innerHTML=s;
-  $('sDays').textContent=S.days.length;$('sDust').textContent=S.dust;
+  $('sDays').textContent=S.days.length;$('sDust').innerHTML=`<img class="dusti" src="web/ui_stardust.webp" alt="">${S.dust}`;
   const set=new Set(S.days.map(d=>d.d));let d=new Date(),k=0;if(!set.has(today(d)))d.setDate(d.getDate()-1);while(set.has(today(d))){k++;d.setDate(d.getDate()-1)}
   $('sStreak').textContent=k;
 }
@@ -444,7 +465,7 @@ function setupTurn(){
   cur=t;el=0;ph=-1;inEvent=false;awarded=false;$('ev').classList.add('off');
   $('ovU').textContent=`${u.n}．第 ${st.pos+1} / ${st.tiles.length} 格`;
   $('ovT').textContent=TT[t.type].n+'．'+(t.type==='alien'?'外星人在等你，陪牠呼吸一輪':TT[t.type].d);
-  setOrb(t.type==='hole'?3:0);
+  setOrb(t.type==='hole'?3:0);clock();
 }
 function begin(){
   const st=S.st;if(st.done&&!(cur&&awarded&&!inEvent))return;
@@ -454,7 +475,7 @@ function begin(){
   run=true;last=performance.now();$('ovGo').textContent='暫停';raf=requestAnimationFrame(tick);
 }
 function pause(){if(!run)return;run=false;cancelAnimationFrame(raf);$('ovGo').textContent='繼續';$('ovS').textContent='已暫停，準備好再繼續'}
-function tick(now){el+=(now-last)/1000;last=now;const tot=secOf(cur);if(el>=tot){endTurn();return}draw(tot);raf=requestAnimationFrame(tick)}
+function tick(now){el+=(now-last)/1000;last=now;const tot=secOf(cur);if(el>=tot){endTurn();return}draw(tot);clock();raf=requestAnimationFrame(tick)}
 function draw(tot){
   $('ring').style.strokeDashoffset=CIRC*(1-el/tot);
   const hs=$('pmap').querySelector('.hs');
@@ -491,9 +512,25 @@ function endTurn(){
     run=false;cancelAnimationFrame(raf);inEvent=true;heroAt=null;board();
     $('orb').style.transform='scale(.86)';setOrb(3);$('ring').style.strokeDashoffset=0;
     $('ovP').textContent='旅程完成';$('ovC').textContent='';$('ovS').textContent=`今天呼吸了 ${st.tiles.length} 輪，星系多了一顆新行星`;
-    $('ovT').textContent=`降落在${UNI[st.u].p}`;$('ovGo').textContent='看看我的星系';return}
+    $('ovT').textContent=`降落在${UNI[st.u].p}`;$('ovTm').textContent=`總共呼吸了 ${fmt(totalSec())}`;$('ovGo').textContent='看看我的星系';return}
   hop(st.pos-1,st.pos);setupTurn();last=performance.now();raf=requestAnimationFrame(tick);
 }
+
+/* ---------- preview mode ---------- */
+const isPrev=()=>{try{return !!localStorage.getItem('cosmos-backup')}catch(e){return false}};
+function cheat(){
+  try{if(!localStorage.getItem('cosmos-backup'))localStorage.setItem('cosmos-backup',JSON.stringify(S))}catch(e){}
+  const d=new Date();S.days=[];for(let k=UNI.length-1;k>=0;k--){const x=new Date(d);x.setDate(d.getDate()-k);S.days.push({d:today(x),u:UNI.length-1-k})}
+  S.friends=AL.map((a,i)=>i);S.dust=UNI.length*14;cur=null;heroAt=null;loadMap(0);
+}
+function unCheat(){try{const b=JSON.parse(localStorage.getItem('cosmos-backup')||'null');if(b)S=b;localStorage.removeItem('cosmos-backup')}catch(e){}cur=null;heroAt=null;save();all();prevUI()}
+function loadMap(i){S.st={v:2,day:today(),u:i,round:1,tiles:gen(),pos:0,done:false,got:[],dustToday:0,mins:S.mins};cur=null;heroAt=null;save();all();prevUI();window.scrollTo({top:0,behavior:'smooth'})}
+function prevUI(){const p=isPrev();$('cheat').hidden=p;$('unCheat').hidden=!p;$('cheatHint').textContent=p?'預覽中：點下方「25 張宇宙地圖」任一張，就能切換到那張地圖試玩。':'一鍵解鎖 25 張地圖和 12 位外星朋友，原本的進度會先備份，隨時可以還原。';document.body.classList.toggle('prev',p)}
+$('cheat').addEventListener('click',cheat);$('unCheat').addEventListener('click',unCheat);
+$('maps').addEventListener('click',e=>{if(!isPrev())return;const c=e.target.closest('.mp');if(!c)return;loadMap([...$('maps').children].indexOf(c))});
+$('friends').addEventListener('click',e=>{const c=e.target.closest('.fr');if(!c||c.classList.contains('no'))return;const i=[...$('friends').children].indexOf(c),a=AL[i];
+  $('fdImg').src=`web/a${String(i+1).padStart(2,'0')}.webp`;$('fdName').textContent=`${a.n}（${a.k}）`;$('fdSay').textContent=`「${a.s}」`;$('fd').hidden=false});
+$('fd').addEventListener('click',()=>{$('fd').hidden=true});
 
 /* ---------- events ---------- */
 $('start').addEventListener('click',begin);
@@ -509,7 +546,7 @@ $('slots').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();if($('ov').hidden)begin();else $('ovGo').click()}else if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause()});
 
-slots();all();
+slots();all();prevUI();
 }
 </script>
 </body>
