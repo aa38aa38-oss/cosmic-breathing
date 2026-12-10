@@ -223,7 +223,7 @@ const RHY={box:{n:'方塊呼吸',s:[4,4,4,4]},coh:{n:'共振呼吸',s:[5,0,5,0]}
 const NEB=[4,7,8,0],HOLE=20,DURS=[3,5,7,10];
 const NAMES=['吸氣','屏住','吐氣','停留'],SUBS=['用鼻子慢慢吸','輕輕停住','慢慢吐出來','放鬆，準備下一次'],TONES=[392,330,262,294];
 const SH=['snake4','wave','zig','snake3','swirl'];
-const MK=['candy','crystal','echo','mirror','dream','hourglass','aurora','bubble','cloud','music','library','rainbow','ice','firefly','beach','spin','tea','paper','carnival','deepsea','lighthouse','petal','zerog','constellation','origin'];
+const MK=['tea','music','deepsea','candy','crystal','echo','mirror','dream','hourglass','aurora','bubble','cloud','library','rainbow','ice','firefly','beach','spin','paper','carnival','lighthouse','petal','zerog','constellation','origin'];
 const MO={
  candy:c=>`<path d="M2 12 v24" stroke="#fff" stroke-width="3" opacity=".5"/><g fill="${c}" opacity=".6"><circle cx="-14" cy="2" r="14"/><circle cx="4" cy="-8" r="17"/><circle cx="20" cy="3" r="12"/></g>`,
  crystal:c=>`<path d="M0 -26 L14 -4 L0 26 L-14 -4Z" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="2"/><path d="M-14 -4 H14 M0 -26 V26" stroke="${c}" stroke-width="1.2" opacity=".6"/>`,
@@ -252,6 +252,9 @@ const MO={
  origin:c=>`<circle r="24" fill="${c}" opacity=".15"/><path d="M0 12 C-18 0 -14 -16 -4 -14 C-1 -13 0 -10 0 -8 C0 -10 1 -13 4 -14 C14 -16 18 0 0 12Z" fill="${c}" opacity=".85"/>`
 };
 const UNI=[
+ ['香草茶宇宙','溫暖的星雲聞起來像一杯茶。','茶杯星','#f7d9b5'],
+ ['音符宇宙','每顆星星都是一個輕柔的音符。','八音盒星','#ffb3d1'],
+ ['深海星空宇宙','星星像珊瑚一樣在深處發光。','珊瑚星','#7fd8e8'],
  ['糖霜星雲宇宙','粉紅色的星雲像棉花糖一樣慢慢飄。','棉花糖星','#ff9cc6'],
  ['水晶銀河宇宙','整條銀河都是會發光的水晶。','稜鏡星','#7fe8f2'],
  ['迴音宇宙','在這裡呼吸，星星會輕輕回應你。','回聲星','#b9b5ff'],
@@ -261,17 +264,14 @@ const UNI=[
  ['極光宇宙','天空掛著會隨呼吸搖擺的光帶。','光帶星','#8cf0d0'],
  ['泡泡海宇宙','整片太空都是會飄的透明泡泡。','汽水星','#9fe0ff'],
  ['雲朵牧場宇宙','軟綿綿的雲在星星之間吃草。','綿羊雲星','#f4f1ff'],
- ['音符宇宙','每顆星星都是一個輕柔的音符。','八音盒星','#ffb3d1'],
  ['月光圖書館宇宙','漂浮的書頁記著每一次呼吸。','書頁星','#e9d7ff'],
  ['彩虹橋宇宙','七色的光橋連接著每一顆星。','七色星','#ffd6a0'],
  ['冰晶宇宙','雪花在無聲的太空裡慢慢轉。','雪花星','#cfefff'],
  ['螢火蟲宇宙','成千上萬的微光一閃一閃地呼吸。','微光星','#fff3a8'],
  ['星砂海灘宇宙','銀河的浪輕輕拍在星砂上。','貝殼星','#ffe2c4'],
  ['慢速旋轉宇宙','所有星球都轉得很慢很慢。','陀螺星','#c8f5e4'],
- ['香草茶宇宙','溫暖的星雲聞起來像一杯茶。','茶杯星','#f7d9b5'],
  ['紙飛機宇宙','摺紙做的星艦在空中滑翔。','摺紙星','#e3e8ff'],
  ['星光遊樂園宇宙','旋轉木馬在星空裡慢慢轉圈。','旋轉木馬星','#ffbcd9'],
- ['深海星空宇宙','星星像珊瑚一樣在深處發光。','珊瑚星','#7fd8e8'],
  ['晚安燈塔宇宙','一座燈塔為每個旅人留著燈。','燈塔星','#ffe9b8'],
  ['花瓣雨宇宙','花瓣像流星雨一樣緩緩落下。','櫻花星','#ffc9de'],
  ['無重力宇宙','什麼都輕飄飄的，連心事也是。','羽毛星','#dcd3ff'],
