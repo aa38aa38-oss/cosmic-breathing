@@ -74,6 +74,13 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .slot .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(5,8,28,.75);color:#fff;font-size:15px;line-height:28px;padding:0;z-index:2}
 .slot .tag{position:absolute;left:0;right:0;bottom:0;background:rgba(5,8,28,.7);color:#fff;font-size:12px;padding:2px 0;z-index:1}
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.hero-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:18px;border:1px solid var(--line);background:var(--panel);text-align:center}
+.hero-c img,.hcu{width:84px;height:84px;object-fit:contain}
+.hcu{display:grid;place-items:center;border-radius:50%;border:1px dashed var(--line);font-size:28px;color:var(--soft);overflow:hidden}
+.hcu img{width:100%;height:100%;object-fit:cover}
+.hero-c b{font-weight:500;font-size:15px}.hero-c small{font-size:12px;color:var(--soft);line-height:1.3}
+.hero-c[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose);background:rgba(255,126,176,.12)}
 .hint{font-size:13px;color:var(--soft);margin:8px 0 0}
 .hint:empty{display:none}
 .tabs{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px}
@@ -96,8 +103,9 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
     <section><h2>呼吸節奏</h2><div class="chips" id="rhys"></div><p class="hint">隨時可以換，下一格開始就會用新的節奏。</p></section>
     </div>
     <div id="paneB" role="tabpanel" class="pane" hidden>
-    <section><h2>主角圖片（用你自己的圖）</h2><div class="slots" id="slots"></div>
-      <p class="hint">第一張也是星圖上的主角。沒放圖的動作會用其他張代替。圖片只存在這個瀏覽器裡。</p></section>
+    <section><h2>選擇主角</h2><div class="heroes" id="heroes"></div></section>
+    <section id="slotSec" hidden><h2>主角圖片（用你自己的圖）</h2><div class="slots" id="slots"></div>
+      <p class="hint">吸氣、屏住、吐氣、停留各一張。沒放圖的動作會用其他張代替。圖片只存在這個瀏覽器裡。</p></section>
     <section><h2>格子說明</h2><div class="legend" id="legend"></div></section>
     <section><h2>預覽全部內容</h2><div class="acts"><button class="ghost" id="cheat">完全破關</button><button class="ghost" id="unCheat" hidden>還原原本進度</button></div>
       <p class="hint" id="cheatHint">一鍵解鎖 25 張地圖和 12 位外星朋友，原本的進度會先備份，隨時可以還原。</p></section>
@@ -176,8 +184,9 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .prow{display:flex;align-items:center;justify-content:center;gap:clamp(14px,4vw,32px)}
 .orbw{position:relative;flex:none;width:min(78vw,42vh,380px);aspect-ratio:1}
 .orbw>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.orb{position:absolute;inset:7%;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 4px rgba(244,241,255,.9),0 0 30px rgba(255,126,176,.35);transform:scale(.8)}
+.orb{position:absolute;inset:7%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fff8ec,#f3e6ff 70%,#e2d6ff);box-shadow:0 0 0 4px rgba(244,241,255,.9),0 0 30px rgba(255,126,176,.35);transform:scale(.8)}
 .orb img,.orb svg{width:100%;height:100%;object-fit:cover;display:block}
+.orb img.ch{object-fit:contain;padding:6%}
 .ph{display:flex;align-items:baseline;gap:12px}
 #ovP{font-size:clamp(30px,8vw,40px);font-weight:700;line-height:1.15}
 #ovC{font-size:clamp(38px,10vw,52px);color:var(--rose);line-height:1}
@@ -302,7 +311,7 @@ const AL=[
  {n:'呼呼',k:'星風族',c:'#d7f6ff',e:2,a:0,sh:1,s:'我是風做的，你吐氣時就是在跟我說話。'},
  {n:'叮叮',k:'鈴鐺星人',c:'#ffd6a0',e:2,a:1,sh:2,s:'每次你吸氣，我的鈴鐺就輕輕響一下。'},
  {n:'咪咪',k:'夢境貓星人',c:'#e9d7ff',e:2,a:2,sh:0,s:'呼嚕……我們一起放鬆一下。'}];
-const TT={star:{n:'星星格',d:'跟著節奏呼吸一輪'},neb:{n:'星雲格',d:'4-7-8 長吐氣，穿越星雲'},alien:{n:'外星人格',d:'呼吸一輪，和外星人交朋友'},hole:{n:'蟲洞格',d:'不數秒，隨自己的呼吸漂流 20 秒'},land:{n:'降落格',d:'最後一輪呼吸，降落新星球'}};
+const TT={star:{n:'星星格',d:'跟著節奏呼吸一輪'},neb:{n:'星雲格',d:'4-7-8 長吐氣，穿越星雲'},alien:{n:'外星人格',d:'呼吸一輪，和外星人交朋友'},land:{n:'降落格',d:'最後一輪呼吸，降落新星球'}};
 
 const pad=n=>String(n).padStart(2,'0');
 const today=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -313,7 +322,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 let S={mins:3,rk:'box',friends:[],days:[],dust:0,st:null};
 try{const o=JSON.parse(localStorage.getItem('cosmos-save')||'null');if(o&&typeof o==='object')S=Object.assign(S,o)}catch(e){}
-if(!DURS.includes(S.mins))S.mins=3;if(!RHY[S.rk])S.rk='box';
+if(!DURS.includes(S.mins))S.mins=3;if(!['bunny','turtle','bear','chick','custom'].includes(S.hero))S.hero='bunny';if(!RHY[S.rk])S.rk='box';
 const save=()=>{try{localStorage.setItem('cosmos-save',JSON.stringify(S))}catch(e){}};
 const U=()=>UNI[dayNum()%UNI.length];
 const L=()=>RHY[S.rk].s.reduce((a,b)=>a+b,0);
@@ -324,11 +333,12 @@ function gen(){
   const ty=Array(n).fill('star');ty[n-1]='land';
   const free=()=>{const f=[];for(let i=1;i<n-1;i++)if(ty[i]==='star')f.push(i);return f};
   const put=(type,k)=>{for(let j=0;j<k;j++){const f=free();if(!f.length)return;ty[f[Math.floor(r()*f.length)]]=type}};
-  put('alien',Math.max(1,Math.round(n/6)));put('neb',Math.floor(n/6));if(n>=7)put('hole',1);
+  put('alien',Math.max(1,Math.round(n/6)));put('neb',Math.floor(n/6));
   const order=AL.map((a,i)=>i).sort(()=>r()-.5),un=order.filter(i=>!S.friends.includes(i)),pool=un.concat(order.filter(i=>S.friends.includes(i)));
   let k=0;return ty.map(type=>({type,f:type==='alien'?pool[k++%pool.length]:null}));
 }
 function ensureDay(){
+  if(S.st&&S.st.tiles)S.st.tiles.forEach(t=>{if(t.type==='hole')t.type='star'});
   if(S.st&&S.st.day!==today())heroAt=null;
   if(!S.st||S.st.day!==today()||S.st.v!==2){S.st={v:2,day:today(),u:S.days.length%UNI.length,round:Math.floor(S.days.length/UNI.length)+1,tiles:gen(),pos:0,done:false,got:[],dustToday:0,mins:S.mins};save()}
 }
@@ -361,7 +371,9 @@ function tileIcon(t,col,base='#1b2152'){
 let imgs=[null,null,null,null];
 try{const a=JSON.parse(localStorage.getItem('breathe-imgs')||'[]');if(Array.isArray(a))imgs=[0,1,2,3].map(i=>typeof a[i]==='string'&&a[i].startsWith('data:image/')?a[i]:null)}catch(e){}
 const FB=[[0,3,1,2],[1,0,3,2],[2,3,0,1],[3,1,2,0]];
-const imgFor=i=>FB[i].map(j=>imgs[j]).find(Boolean)||null;
+const HEROES=[['bunny','可愛的兔子','活潑開朗，吸氣時會張開雙手'],['turtle','叛逆的烏龜','嘴硬心軟，憋氣時會抱胸'],['bear','與世無爭的白熊','慢慢來，手裡永遠有一杯茶'],['chick','表情激烈的慘叫雞','每一口氣都像在演舞台劇'],['custom','我的圖片','用你自己上傳的四張圖']];
+const imgFor=i=>{if(S.hero!=='custom')return `web/h_${S.hero}_${i}.webp`;return FB[i].map(j=>imgs[j]).find(Boolean)||`web/h_bunny_${i}.webp`};
+function heroes(){$('heroes').innerHTML=HEROES.map(([k,n,d])=>`<button class="hero-c" data-h="${k}" aria-pressed="${S.hero===k}">${k==='custom'?`<span class="hcu">${imgs[0]?'<img alt="">':'＋'}</span>`:`<img src="web/h_${k}_0.webp" alt="">`}<b>${n}</b><small>${d}</small></button>`).join('');const c=$('heroes').querySelector('.hcu img');if(c)c.src=imgs[0];$('slotSec').hidden=S.hero!=='custom'}
 function slots(){
   $('slots').innerHTML=NAMES.map((n,i)=>`<label class="slot">${imgs[i]?'<img alt="">':`<span>＋<br>${n}</span>`}<span class="tag">${n}</span><input type="file" accept="image/*" data-i="${i}" aria-label="選擇${n}圖片">${imgs[i]?`<button class="x" data-x="${i}" aria-label="移除${n}圖片">×</button>`:''}</label>`).join('');
   const ims=$('slots').querySelectorAll('img');let k=0;imgs.forEach(s=>{if(s)ims[k++].src=s});
@@ -394,7 +406,7 @@ function renderMap(svg,pre){
   const tiles=st.tiles.map((t,k)=>{const[x,y]=PTS[k],past=k<done;
     return `<g transform="translate(${x} ${y})" opacity="${past||k===st.pos?1:.75}">${k===st.pos&&!st.done?`<circle r="32" fill="none" stroke="#ff7eb0" stroke-width="2" class="cur"/>`:''}${tileIcon(t,u.c,base)}${past&&t.type!=='land'?`<circle cx="17" cy="-17" r="8" fill="#ff7eb0"/><path d="M13 -17 l3 3 l5 -6" fill="none" stroke="#3b0a22" stroke-width="2.2" stroke-linecap="round"/>`:''}</g>`}).join('');
   const hi=heroAt!=null&&heroAt<n?heroAt:Math.min(st.pos,n-1),[hx,hy]=PTS[hi],src=imgFor(0);
-  const hero=`<g class="hero" style="transform:translate(${hx}px,${hy-30}px)"><g class="hs"><circle r="38" fill="${u.c}" opacity=".28"/><circle r="28" fill="#fff" stroke="#ff7eb0" stroke-width="3"/><clipPath id="${pre}hc"><circle r="25"/></clipPath>${src?`<image class="himg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#${pre}hc)"/>`:`<g clip-path="url(#${pre}hc)"><g transform="scale(.42)">${ASTRO_IN}</g></g>`}</g></g>`;
+  const hero=`<g class="hero" style="transform:translate(${hx}px,${hy-30}px)"><g class="hs"><circle r="38" fill="${u.c}" opacity=".28"/><circle r="28" fill="#fff8ec" stroke="#ff7eb0" stroke-width="3"/><clipPath id="${pre}hc"><circle r="25"/></clipPath>${src?`<image class="himg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="${src.startsWith('web/')?'xMidYMid meet':'xMidYMid slice'}" clip-path="url(#${pre}hc)"/>`:`<g clip-path="url(#${pre}hc)"><g transform="scale(.42)">${ASTRO_IN}</g></g>`}</g></g>`;
   svg.innerHTML=(bgImg(u,st.u,pre,H)||sky(u,pre,H)+scenery(u,st.u,PTS,H,Math.round(H/62)))+`<path d="${smooth(PTS)}" fill="none" stroke="${u.c}" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>`+tiles+hero;
   if(src)svg.querySelector('.himg').setAttribute('href',src);
   if(pre==='p'){const h=hue(u.c);$('ov').style.background=`linear-gradient(180deg,hsl(${h} 48% 20%),hsl(${(h+25)%360} 45% 11%) 55%,hsl(${(h+40)%360} 40% 6%))`;
@@ -454,7 +466,7 @@ function all(){ensureDay();board();panel();maps();friends();galaxy()}
 let run=false,el=0,last=0,raf=0,ph=-1,cur=null,ac=null,wait=0,inEvent=false;
 const CIRC=2*Math.PI*104;$('ring').style.strokeDasharray=CIRC;
 function tone(i){if(!ac)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=TONES[i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+1.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)}catch(e){}}
-function setOrb(i){const s=imgFor(i);if(s){$('orb').innerHTML='<img alt="">';$('orb').firstChild.src=s}else $('orb').innerHTML=ASTRO}
+function setOrb(i){const s=imgFor(i);if(s){$('orb').innerHTML=`<img alt=""${s.startsWith('web/')?' class="ch"':''}>`;$('orb').firstChild.src=s}else $('orb').innerHTML=ASTRO}
 const phases=t=>(t.type==='neb'?NEB:RHY[S.rk].s).map((s,i)=>({i,s})).filter(p=>p.s>0);
 const MIN=.62,MAX=1;
 function openOv(){$('ov').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>follow(false))}
@@ -533,6 +545,7 @@ $('friends').addEventListener('click',e=>{const c=e.target.closest('.fr');if(!c|
 $('fd').addEventListener('click',()=>{$('fd').hidden=true});
 
 /* ---------- events ---------- */
+$('heroes').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;S.hero=b.dataset.h;save();heroes();board()});
 $('start').addEventListener('click',begin);
 $('again').addEventListener('click',()=>{heroAt=null;S.st.pos=0;S.st.done=false;S.st.dustToday=0;cur=null;inEvent=false;save();all();begin()});
 $('ovGo').addEventListener('click',()=>{if(S.st.done&&inEvent){closeOv();document.querySelector('.gal').scrollIntoView({behavior:'smooth'});return}
@@ -541,12 +554,12 @@ $('ovX').addEventListener('click',closeOv);
 $('durs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;S.mins=+b.dataset.m;if(S.st&&S.st.pos===0&&!S.st.done)S.st=null;cur=null;save();all()});
 $('rhys').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.rk=b.dataset.r;if(S.st&&S.st.pos===0&&!S.st.done){S.st=null;cur=null}else if(cur&&!awarded){cur=null}save();all()});
 for(const[t,o,p,q]of[['tabA','tabB','paneA','paneB'],['tabB','tabA','paneB','paneA']])$(t).addEventListener('click',()=>{$(t).setAttribute('aria-selected','true');$(o).setAttribute('aria-selected','false');$(p).hidden=false;$(q).hidden=true});
-$('slots').addEventListener('change',async e=>{const t=e.target;if(!t.files||!t.files[0])return;try{imgs[+t.dataset.i]=await shrink(t.files[0])}catch(err){return}saveImgs();slots();board()});
+$('slots').addEventListener('change',async e=>{const t=e.target;if(!t.files||!t.files[0])return;try{imgs[+t.dataset.i]=await shrink(t.files[0])}catch(err){return}saveImgs();slots();heroes();board()});
 $('slots').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;e.preventDefault();imgs[+b.dataset.x]=null;saveImgs();slots();board()});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();if($('ov').hidden)begin();else $('ovGo').click()}else if(e.key==='Escape'&&!$('ov').hidden)closeOv()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause()});
 
-slots();all();prevUI();
+slots();heroes();all();prevUI();
 }
 </script>
 </body>
