@@ -100,7 +100,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
     <div class="tabs" role="tablist"><button role="tab" id="tabA" aria-selected="true" aria-controls="paneA">旅程</button><button role="tab" id="tabB" aria-selected="false" aria-controls="paneB">設定</button></div>
     <div id="paneA" role="tabpanel" class="pane">
     <section><h2>今天想玩多久</h2><div class="chips" id="durs"></div><p class="hint" id="durHint"></p></section>
-    <section><h2>呼吸節奏</h2><div class="chips" id="rhys"></div><p class="hint">隨時可以換，下一格開始就會用新的節奏。</p></section>
+    <section><h2>呼吸節奏</h2><div class="chips" id="rhys"></div><p class="hint" id="rhyHint"></p></section>
     </div>
     <div id="paneB" role="tabpanel" class="pane" hidden>
     <section><h2>切換時震動</h2><div class="chips" id="haps"></div><p class="hint">吸氣、屏住、吐氣、停留換階段時，手機會輕輕震一下。</p></section>
@@ -312,7 +312,7 @@ const AL=[
  {n:'呼呼',k:'星風族',c:'#d7f6ff',e:2,a:0,sh:1,s:'我是風做的，你吐氣時就是在跟我說話。'},
  {n:'叮叮',k:'鈴鐺星人',c:'#ffd6a0',e:2,a:1,sh:2,s:'每次你吸氣，我的鈴鐺就輕輕響一下。'},
  {n:'咪咪',k:'夢境貓星人',c:'#e9d7ff',e:2,a:2,sh:0,s:'呼嚕……我們一起放鬆一下。'}];
-const TT={star:{n:'星星格',d:'跟著節奏呼吸一輪'},neb:{n:'星雲格',d:'4-7-8 長吐氣，穿越星雲'},alien:{n:'外星人格',d:'呼吸一輪，和外星人交朋友'},land:{n:'降落格',d:'最後一輪呼吸，降落新星球'}};
+const TT={star:{n:'星星格',d:'跟著節奏呼吸一輪'},neb:{n:'星雲格',d:'呼吸一輪穿越星雲，多拿 1 顆星塵'},alien:{n:'外星人格',d:'呼吸一輪，和外星人交朋友'},land:{n:'降落格',d:'最後一輪呼吸，降落新星球'}};
 
 const pad=n=>String(n).padStart(2,'0');
 const today=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -327,7 +327,7 @@ if(!DURS.includes(S.mins))S.mins=3;if(!['bunny','turtle','bear','chick','custom'
 const save=()=>{try{localStorage.setItem('cosmos-save',JSON.stringify(S))}catch(e){}};
 const U=()=>UNI[dayNum()%UNI.length];
 const L=()=>RHY[S.rk].s.reduce((a,b)=>a+b,0);
-const secOf=t=>t.type==='hole'?HOLE:t.type==='neb'?19:L();
+const secOf=t=>L();
 
 function gen(){
   const r=rng(dayNum()*97+S.mins*7+L()),T=S.mins*60,n=Math.max(5,Math.round(T/L()));
@@ -434,7 +434,8 @@ function panel(){
   $('pSum').textContent=Object.keys(TT).filter(k=>cnt[k]).map(k=>`${TT[k].n} ${cnt[k]} × ${secOf({type:k})} 秒`).join(' + ')+` = ${T} 秒，${n} 格共 ${Math.floor(T/60)} 分 ${T%60} 秒`;
   const lock=st.pos>0&&!st.done;
   $('durs').innerHTML=DURS.map(m=>`<button class="chip num" data-m="${m}" aria-pressed="${m===S.mins}" ${lock?'disabled':''}>${m} 分鐘</button>`).join('');
-  $('rhys').innerHTML=Object.entries(RHY).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===S.rk}">${v.n}</button>`).join('');
+  $('rhys').innerHTML=Object.entries(RHY).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===S.rk}" ${lock?'disabled':''}>${v.n}</button>`).join('');
+  $('rhyHint').textContent=lock?'同一張地圖固定一種呼吸方式，走完這張才能換。':'出發前選好，這張地圖全程都用這個節奏。';
   $('durHint').textContent=lock?'旅程走到一半，今天的長度不能再改；明天出發前可以重新選。':'';
   $('status').textContent=st.done?`今天的旅程完成了，已降落在${u.p}。明天會開啟第 ${(st.u+1)%UNI.length+1} 張地圖：${UNI[(st.u+1)%UNI.length].n}。`:st.pos===0?`今天要穿越 ${n} 格，終點是${u.p}。每一格就是一輪呼吸。`:`旅程進行中，下一格是${TT[st.tiles[st.pos].type].n}。`;
   $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;
@@ -472,7 +473,7 @@ let hapEl=null;
 function buzz(){if(S.hap===false)return;try{if(navigator.vibrate){navigator.vibrate(12);return}}catch(e){}
   try{if(!hapEl){hapEl=document.createElement('label');hapEl.style.cssText='position:fixed;left:-99px;top:0;opacity:0;pointer-events:none';hapEl.innerHTML='<input type="checkbox" switch>';document.body.appendChild(hapEl)}hapEl.click()}catch(e){}}
 function setOrb(i){const s=imgFor(i);if(s){$('orb').innerHTML=`<img alt=""${s.startsWith('web/')?' class="ch"':''}>`;$('orb').firstChild.src=s}else $('orb').innerHTML=ASTRO}
-const phases=t=>(t.type==='neb'?NEB:RHY[S.rk].s).map((s,i)=>({i,s})).filter(p=>p.s>0);
+const phases=t=>RHY[S.rk].s.map((s,i)=>({i,s})).filter(p=>p.s>0);
 const MIN=.62,MAX=1;
 function openOv(){$('ov').hidden=false;document.body.style.overflow='hidden';requestAnimationFrame(()=>follow(false))}
 function closeOv(){if(inEvent)cur=null;pause();inEvent=false;$('ov').hidden=true;document.body.style.overflow='';const h=$('map').querySelector('.hero');if(h)h.scrollIntoView({block:'center',behavior:'smooth'})}
@@ -558,7 +559,7 @@ $('ovGo').addEventListener('click',()=>{if(S.st.done&&inEvent){closeOv();documen
   if(run)pause();else begin()});
 $('ovX').addEventListener('click',closeOv);
 $('durs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;S.mins=+b.dataset.m;if(S.st&&S.st.pos===0&&!S.st.done)S.st=null;cur=null;save();all()});
-$('rhys').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.rk=b.dataset.r;if(S.st&&S.st.pos===0&&!S.st.done){S.st=null;cur=null}else if(cur&&!awarded){cur=null}save();all()});
+$('rhys').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;S.rk=b.dataset.r;if(S.st&&S.st.pos===0&&!S.st.done){S.st=null;cur=null}save();all()});
 for(const[t,o,p,q]of[['tabA','tabB','paneA','paneB'],['tabB','tabA','paneB','paneA']])$(t).addEventListener('click',()=>{$(t).setAttribute('aria-selected','true');$(o).setAttribute('aria-selected','false');$(p).hidden=false;$(q).hidden=true});
 $('slots').addEventListener('change',async e=>{const t=e.target;if(!t.files||!t.files[0])return;try{imgs[+t.dataset.i]=await shrink(t.files[0])}catch(err){return}saveImgs();slots();heroes();board()});
 $('slots').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;e.preventDefault();imgs[+b.dataset.x]=null;saveImgs();slots();board()});
