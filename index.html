@@ -28,6 +28,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);line-height:1.2}
 .chip[aria-pressed=true]{background:var(--ink);color:#0d1230;border-color:var(--ink)}
+.chip small{display:block;font-size:12px;opacity:.75}
 .chip:disabled{opacity:.45;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -229,7 +230,17 @@ body.prev .mp:hover{border-color:var(--rose)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const RHY={box:{n:'方塊呼吸',s:[4,4,4,4]},coh:{n:'共振呼吸',s:[5,0,5,0]},r478:{n:'4-7-8 放鬆',s:[4,7,8,0]}};
+const RHY={
+ easy:{n:'入門呼吸',s:[2,2,3,0],d:'吸 2、停 2、吐 3 秒，最短最輕鬆，適合剛開始練習。'},
+ calm:{n:'2-4 快速平靜',s:[2,0,4,0],d:'吸 2、吐 4 秒，吐氣是吸氣的兩倍，緊張時很快就能用。'},
+ belly:{n:'腹式呼吸',s:[4,0,6,0],d:'吸 4、吐 6 秒，讓肚子跟著起伏，是最常見的放鬆呼吸。'},
+ coh:{n:'共振呼吸',s:[5,0,5,0],d:'吸 5、吐 5 秒，一分鐘約 6 次，節奏平均，適合每天練。'},
+ even6:{n:'等長 6-6',s:[6,0,6,0],d:'吸 6、吐 6 秒，比共振呼吸再慢一點，吸吐之間不停頓。'},
+ box:{n:'方塊呼吸',s:[4,4,4,4],d:'吸、停、吐、停各 4 秒，專注前或壓力大時穩定自己。'},
+ box5:{n:'方塊進階',s:[5,5,5,5],d:'各 5 秒的方塊呼吸，熟悉 4 秒版之後再試。'},
+ r711:{n:'7-11 呼吸',s:[7,0,11,0],d:'吸 7、吐 11 秒，吐氣很長，幫助冷靜下來；太長可以先用 3-6。'},
+ r478:{n:'4-7-8 放鬆',s:[4,7,8,0],d:'吸 4、屏住 7、吐 8 秒，常用在睡前；建議一次不要做太多輪。'},
+ r6412:{n:'6-4-12 深度放鬆',s:[6,4,12,0],d:'吸 6、停 4、吐 12 秒，最慢的節奏，適合已經習慣長吐氣的人。'}};
 const NEB=[4,7,8,0],HOLE=20,DURS=[3,5,7,10];
 const NAMES=['吸氣','屏住','吐氣','停留'],SUBS=['用鼻子慢慢吸','輕輕停住','慢慢吐出來','放鬆，準備下一次'],TONES=[392,330,262,294];
 const SH=['snake4','wave','zig','snake3','swirl'];
@@ -434,8 +445,8 @@ function panel(){
   $('pSum').textContent=Object.keys(TT).filter(k=>cnt[k]).map(k=>`${TT[k].n} ${cnt[k]} × ${secOf({type:k})} 秒`).join(' + ')+` = ${T} 秒，${n} 格共 ${Math.floor(T/60)} 分 ${T%60} 秒`;
   const lock=st.pos>0&&!st.done;
   $('durs').innerHTML=DURS.map(m=>`<button class="chip num" data-m="${m}" aria-pressed="${m===S.mins}" ${lock?'disabled':''}>${m} 分鐘</button>`).join('');
-  $('rhys').innerHTML=Object.entries(RHY).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===S.rk}" ${lock?'disabled':''}>${v.n}</button>`).join('');
-  $('rhyHint').textContent=lock?'同一張地圖固定一種呼吸方式，走完這張才能換。':'出發前選好，這張地圖全程都用這個節奏。';
+  $('rhys').innerHTML=Object.entries(RHY).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===S.rk}" ${lock?'disabled':''}>${v.n}<small class="num">${v.s.filter(x=>x).join('-')}</small></button>`).join('');
+  $('rhyHint').textContent=RHY[S.rk].d+(lock?' 同一張地圖固定這個節奏，走完才能換。':' 出發後這張地圖全程都用這個節奏。');
   $('durHint').textContent=lock?'旅程走到一半，今天的長度不能再改；明天出發前可以重新選。':'';
   $('status').textContent=st.done?`今天的旅程完成了，已降落在${u.p}。明天會開啟第 ${(st.u+1)%UNI.length+1} 張地圖：${UNI[(st.u+1)%UNI.length].n}。`:st.pos===0?`今天要穿越 ${n} 格，終點是${u.p}。每一格就是一輪呼吸。`:`旅程進行中，下一格是${TT[st.tiles[st.pos].type].n}。`;
   $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;
