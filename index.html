@@ -481,10 +481,10 @@ function panel(){
   const cnt={};st.tiles.forEach(t=>cnt[t.type]=(cnt[t.type]||0)+1);const T=totalSec();
   $('pSum').textContent=Object.keys(TT).filter(k=>cnt[k]).map(k=>`${TT[k].n} ${cnt[k]} × ${secOf({type:k})} 秒`).join(' + ')+` = ${T} 秒，${n} 格共 ${Math.floor(T/60)} 分 ${T%60} 秒`;
   const lock=st.pos>0&&!st.done;
-  $('durs').innerHTML=DURS.map(m=>`<button class="chip num" data-m="${m}" aria-pressed="${m===S.mins}" ${lock?'disabled':''}>${m} 分鐘</button>`).join('');
+  $('durs').innerHTML=DURS.map(m=>`<button class="chip num" data-m="${m}" aria-pressed="${m===S.mins}">${m} 分鐘</button>`).join('');
   $('rhys').innerHTML=Object.entries(RHY).map(([k,v])=>`<button class="chip" data-r="${k}" aria-pressed="${k===S.rk}" ${lock?'disabled':''}>${v.n}<small class="num">${v.s.filter(x=>x).join('-')}</small></button>`).join('');
   $('rhyHint').textContent=RHY[S.rk].d+(lock?' 同一張地圖固定這個節奏，走完才能換。':' 出發後這張地圖全程都用這個節奏。');
-  $('durHint').textContent=lock?'旅程走到一半，今天的長度不能再改；明天出發前可以重新選。':'';
+  $('durHint').textContent=lock?'旅程中也可以改，已經走過的格子會保留，後面的路程會重新排。':'';
   $('status').textContent=st.done?`今天的旅程完成了，已降落在${u.p}。明天會開啟第 ${(st.u+1)%UNI.length+1} 張地圖：${UNI[(st.u+1)%UNI.length].n}。`:st.pos===0?`今天要穿越 ${n} 格，終點是${u.p}。每一格就是一輪呼吸。`:`旅程進行中，下一格是${TT[st.tiles[st.pos].type].n}。`;
   $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;
   $('legend').innerHTML=Object.entries(TT).map(([k,v])=>`<div><svg viewBox="-46 -46 92 92">${tileIcon({type:k},u.c)}</svg><span><b>${v.n}</b>${v.d}</span></div>`).join('');
@@ -637,7 +637,10 @@ $('again').addEventListener('click',()=>{heroAt=null;S.st.pos=0;S.st.done=false;
 $('ovGo').addEventListener('click',()=>{if(S.st.done&&inEvent){closeOv();document.querySelector('.gal').scrollIntoView({behavior:'smooth'});return}
   if(run)pause();else begin()});
 $('ovX').addEventListener('click',closeOv);
-$('durs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;S.mins=+b.dataset.m;if(S.st&&S.st.pos===0&&!S.st.done)S.st=null;cur=null;save();all()});
+$('durs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;S.mins=+b.dataset.m;const st=S.st;
+  if(st&&st.pos===0&&!st.done)S.st=null;
+  else if(st&&!st.done){const keep=st.tiles.slice(0,st.pos),tail=gen().slice(st.pos);st.tiles=keep.concat(tail.length?tail:[{type:'land',f:null}]);st.tiles[st.tiles.length-1]={type:'land',f:null};st.mins=S.mins;if(!$('ov').hidden)closeOv();heroAt=null}
+  cur=null;save();all()});
 $('rhys').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b||b.disabled)return;S.rk=b.dataset.r;if(S.st&&S.st.pos===0&&!S.st.done){S.st=null;cur=null}save();all()});
 for(const[t,o,p,q]of[['tabA','tabB','paneA','paneB'],['tabB','tabA','paneB','paneA']])$(t).addEventListener('click',()=>{$(t).setAttribute('aria-selected','true');$(o).setAttribute('aria-selected','false');$(p).hidden=false;$(q).hidden=true});
 $('slots').addEventListener('change',async e=>{const t=e.target;if(!t.files||!t.files[0])return;try{imgs[+t.dataset.i]=await shrink(t.files[0])}catch(err){return}saveImgs();slots();heroes();board()});
