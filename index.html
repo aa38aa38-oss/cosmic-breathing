@@ -75,6 +75,12 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .slot .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(5,8,28,.75);color:#fff;font-size:15px;line-height:28px;padding:0;z-index:2}
 .slot .tag{position:absolute;left:0;right:0;bottom:0;background:rgba(5,8,28,.7);color:#fff;font-size:12px;padding:2px 0;z-index:1}
+.bud{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.bc{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:16px;border:1px solid var(--line);background:var(--panel)}
+.bc img,.bn{width:52px;height:52px;object-fit:contain}.bn{display:grid;place-items:center;font-size:22px;color:var(--soft)}
+.bc b{font-size:13px;font-weight:500}.bc small{font-size:11px;color:var(--rose);min-height:1em}
+.bc[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose);background:rgba(255,126,176,.12)}
+.bc:disabled{opacity:.45}
 .heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .hero-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:18px;border:1px solid var(--line);background:var(--panel);text-align:center}
 .hero-c img,.hcu{width:84px;height:84px;object-fit:contain}
@@ -101,6 +107,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
     <div class="tabs" role="tablist"><button role="tab" id="tabA" aria-selected="true" aria-controls="paneA">旅程</button><button role="tab" id="tabB" aria-selected="false" aria-controls="paneB">設定</button></div>
     <div id="paneA" role="tabpanel" class="pane">
     <section><h2>今天想玩多久</h2><div class="chips" id="durs"></div><p class="hint" id="durHint"></p></section>
+    <section><h2>陪你出發的朋友</h2><div class="bud" id="bud"></div><p class="hint" id="budHint"></p></section>
     <section><h2>呼吸節奏</h2><div class="chips" id="rhys"></div><p class="hint" id="rhyHint"></p></section>
     </div>
     <div id="paneB" role="tabpanel" class="pane" hidden>
@@ -153,7 +160,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
   <p class="sub" id="mapsSub"></p>
   <div class="maps" id="maps"></div>
   <h2>外星朋友圖鑑</h2>
-  <p class="sub">走到外星人格、陪牠呼吸一輪，就會變成朋友。</p>
+  <p class="sub">每位朋友住在不同的地圖，走到那張地圖的外星人格就能認識。點朋友可以看牠的陪伴能力。</p>
   <div class="friends" id="friends"></div>
   <div class="gal">
     <div><h2>我的星系</h2><p class="sub">每完成一天的旅程，星系就多一顆行星。中斷也不會消失。</p><svg id="galaxy" viewBox="-200 -120 400 240" aria-label="我的星系"></svg></div>
@@ -189,6 +196,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 .orbw>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .orb{position:absolute;inset:7%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#fff8ec,#f3e6ff 70%,#e2d6ff);box-shadow:0 0 0 4px rgba(244,241,255,.9),0 0 30px rgba(255,126,176,.35);transform:scale(.8)}
 .orb img,.orb svg{width:100%;height:100%;object-fit:cover;display:block}
+.pbud{position:absolute;right:-4%;bottom:-2%;width:30%;height:30%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));transition:transform .2s}
 .orb img.ch{object-fit:contain;padding:6%}
 .ph{display:flex;align-items:baseline;gap:12px}
 #ovP{font-size:clamp(30px,8vw,40px);font-weight:700;line-height:1.15}
@@ -208,7 +216,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
   <div class="ptop"><p id="ovU"></p><h2 id="ovT"></h2><p id="ovTm" class="num" style="margin-top:2px"></p></div>
   <div class="pmapbox"><div class="pmapw" id="pmapw"><svg id="pmap" viewBox="0 0 400 400" aria-label="星圖"></svg></div><div class="ev off" id="ev"></div></div>
   <div class="center">
-      <div class="orbw"><svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="104" fill="none" stroke="rgba(244,241,255,.14)" stroke-width="8"/><circle id="ring" r="104" fill="none" stroke="#ff7eb0" stroke-width="8" stroke-linecap="round" transform="rotate(-90)"/></svg><div class="orb" id="orb"></div></div>
+      <div class="orbw"><svg viewBox="-110 -110 220 220" aria-hidden="true"><circle r="104" fill="none" stroke="rgba(244,241,255,.14)" stroke-width="8"/><circle id="ring" r="104" fill="none" stroke="#ff7eb0" stroke-width="8" stroke-linecap="round" transform="rotate(-90)"/></svg><div class="orb" id="orb"></div><img class="pbud" id="pbud" alt="" hidden></div>
       <div class="txt"><div class="ph" aria-live="polite"><span id="ovP"></span><span id="ovC" class="num"></span></div><p id="ovS"></p></div>
   </div>
   <div class="pbot">
@@ -227,7 +235,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
 body.prev .mp{cursor:pointer}
 body.prev .mp:hover{border-color:var(--rose)}
 </style>
-<div class="fd" id="fd" hidden role="dialog" aria-modal="true"><div class="fdc"><img id="fdImg" alt=""><b id="fdName"></b><p id="fdSay"></p><button class="ghost">關閉</button></div></div>
+<div class="fd" id="fd" hidden role="dialog" aria-modal="true"><div class="fdc"><img id="fdImg" alt=""><b id="fdName"></b><p id="fdSay"></p><p id="fdPerk" class="hint"></p><div class="acts" style="justify-content:center"><button class="go" id="fdSet">讓牠陪我出發</button><button class="ghost">關閉</button></div></div></div>
 <style>
 .sheetm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:rgba(5,8,28,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .sheetm[hidden]{display:none}
@@ -371,25 +379,32 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 let S={mins:3,rk:'box',friends:[],days:[],dust:0,st:null};
 try{const o=JSON.parse(localStorage.getItem('cosmos-save')||'null');if(o&&typeof o==='object')S=Object.assign(S,o)}catch(e){}
-if(!DURS.includes(S.mins))S.mins=3;if(!['bunny','turtle','bear','chick','custom'].includes(S.hero))S.hero='bunny';if(!RHY[S.rk])S.rk='box';
+if(!DURS.includes(S.mins))S.mins=3;if(!S.bond)S.bond={};if(S.buddy!=null&&!S.friends.includes(S.buddy))S.buddy=null;if(!['bunny','turtle','bear','chick','custom'].includes(S.hero))S.hero='bunny';if(!RHY[S.rk])S.rk='box';
 const save=()=>{try{localStorage.setItem('cosmos-save',JSON.stringify(S))}catch(e){}};
 const U=()=>UNI[dayNum()%UNI.length];
 const L=()=>RHY[S.rk].s.reduce((a,b)=>a+b,0);
 const secOf=t=>L();
 
-function gen(){
+const HOME=[0,2,4,6,8,10,13,15,17,19,21,24];
+const homeAl=u=>HOME.indexOf(u%UNI.length);
+const PERK=[{n:'星雲加成',d:'穿越星雲格時多拿 2 顆星塵'},{n:'降落禮物',d:'降落新星球時多拿 5 顆星塵'},{n:'一路陪伴',d:'每走 4 格多拿 1 顆星塵'},{n:'朋友介紹',d:'遇到外星人格時多拿 2 顆星塵'}];
+const perkOf=i=>PERK[i%4];
+const hearts=i=>Math.min(5,(S.bond&&S.bond[i])||0);
+function gen(u=S.st?S.st.u:S.days.length%UNI.length){
   const r=rng(dayNum()*97+S.mins*7+L()),T=S.mins*60,n=Math.max(5,Math.round(T/L()));
   const ty=Array(n).fill('star');ty[n-1]='land';
   const free=()=>{const f=[];for(let i=1;i<n-1;i++)if(ty[i]==='star')f.push(i);return f};
   const put=(type,k)=>{for(let j=0;j<k;j++){const f=free();if(!f.length)return;ty[f[Math.floor(r()*f.length)]]=type}};
-  put('alien',Math.max(1,Math.round(n/6)));put('neb',Math.floor(n/6));
-  const order=AL.map((a,i)=>i).sort(()=>r()-.5),un=order.filter(i=>!S.friends.includes(i)),pool=un.concat(order.filter(i=>S.friends.includes(i)));
-  let k=0;return ty.map(type=>({type,f:type==='alien'?pool[k++%pool.length]:null}));
+  const h=homeAl(u),known=AL.map((a,i)=>i).filter(i=>S.friends.includes(i)).sort(()=>r()-.5),pool=[];
+  if(h>=0&&!S.friends.includes(h))pool.push(h);
+  known.forEach(i=>{if(pool.length<(n>=20?2:1)&&i!==S.buddy)pool.push(i)});
+  put('alien',pool.length);put('neb',Math.floor(n/6));
+  let k=0;return ty.map(type=>({type,f:type==='alien'?pool[k++]:null}));
 }
 function ensureDay(){
   if(S.st&&S.st.tiles)S.st.tiles.forEach(t=>{if(t.type==='hole')t.type='star'});
   if(S.st&&S.st.day!==today())heroAt=null;
-  if(!S.st||S.st.day!==today()||S.st.v!==2){S.st={v:2,day:today(),u:S.days.length%UNI.length,round:Math.floor(S.days.length/UNI.length)+1,tiles:gen(),pos:0,done:false,got:[],dustToday:0,mins:S.mins};save()}
+  if(!S.st||S.st.day!==today()||S.st.v!==2){S.st={v:2,day:today(),u:S.days.length%UNI.length,round:Math.floor(S.days.length/UNI.length)+1,tiles:gen(S.days.length%UNI.length),pos:0,done:false,got:[],dustToday:0,mins:S.mins};save()}
 }
 
 /* ---------- drawings ---------- */
@@ -456,7 +471,8 @@ function renderMap(svg,pre){
   const tiles=st.tiles.map((t,k)=>{const[x,y]=PTS[k],past=k<done;
     return `<g transform="translate(${x} ${y})" opacity="${past||k===st.pos?1:.75}">${k===st.pos&&!st.done?`<circle r="32" fill="none" stroke="#ff7eb0" stroke-width="2" class="cur"/>`:''}${tileIcon(t,u.c,base)}${past&&t.type!=='land'?`<circle cx="17" cy="-17" r="8" fill="#ff7eb0"/><path d="M13 -17 l3 3 l5 -6" fill="none" stroke="#3b0a22" stroke-width="2.2" stroke-linecap="round"/>`:''}</g>`}).join('');
   const hi=heroAt!=null&&heroAt<n?heroAt:Math.min(st.pos,n-1),[hx,hy]=PTS[hi],src=imgFor(0);
-  const hero=`<g class="hero" style="transform:translate(${hx}px,${hy-30}px)"><g class="hs"><circle r="38" fill="${u.c}" opacity=".28"/><circle r="28" fill="#fff8ec" stroke="#ff7eb0" stroke-width="3"/><clipPath id="${pre}hc"><circle r="25"/></clipPath>${src?`<image class="himg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="${src.startsWith('web/')?'xMidYMid meet':'xMidYMid slice'}" clip-path="url(#${pre}hc)"/>`:`<g clip-path="url(#${pre}hc)"><g transform="scale(.42)">${ASTRO_IN}</g></g>`}</g></g>`;
+  const bd=st.pos>0||st.done?st.buddy:S.buddy;
+  const hero=`<g class="hero" style="transform:translate(${hx}px,${hy-30}px)">${bd!=null?`<g class="bs" transform="translate(34 20)"><circle r="17" fill="#fff8ec" stroke="${u.c}" stroke-width="2.5"/><image href="web/a${String(bd+1).padStart(2,'0')}.webp" x="-15" y="-15" width="30" height="30"/></g>`:''}<g class="hs"><circle r="38" fill="${u.c}" opacity=".28"/><circle r="28" fill="#fff8ec" stroke="#ff7eb0" stroke-width="3"/><clipPath id="${pre}hc"><circle r="25"/></clipPath>${src?`<image class="himg" x="-25" y="-25" width="50" height="50" preserveAspectRatio="${src.startsWith('web/')?'xMidYMid meet':'xMidYMid slice'}" clip-path="url(#${pre}hc)"/>`:`<g clip-path="url(#${pre}hc)"><g transform="scale(.42)">${ASTRO_IN}</g></g>`}</g></g>`;
   svg.innerHTML=(bgImg(u,st.u,pre,H)||sky(u,pre,H)+scenery(u,st.u,PTS,H,Math.round(H/62)))+`<path d="${smooth(PTS)}" fill="none" stroke="${u.c}" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>`+tiles+hero;
   if(src)svg.querySelector('.himg').setAttribute('href',src);
   if(pre==='p'){const h=hue(u.c);$('ov').style.background=`linear-gradient(180deg,hsl(${h} 48% 20%),hsl(${(h+25)%360} 45% 11%) 55%,hsl(${(h+40)%360} 40% 6%))`;
@@ -491,7 +507,10 @@ function panel(){
 }
 function totalSec(){return S.st.tiles.reduce((a,t)=>a+secOf(t),0)}
 function clock(){if(!cur)return;const st=S.st,T=totalSec(),idx=awarded?st.pos-1:st.pos,rest=st.tiles.slice(idx+1).reduce((a,t)=>a+secOf(t),0)+Math.max(0,secOf(cur)-el),pass=Math.max(0,Math.floor(T-rest));$('ovTm').textContent=`計時 ${fmt(pass)} ／ 共 ${fmt(T)}．還剩 ${fmt(T-pass)}`}
-function friends(){$('friends').innerHTML=AL.map((a,i)=>{const k=S.friends.includes(i);return `<div class="fr ${k?'':'no'}">${alienImg(i,k)}<b>${k?a.n:'？？？'}</b><span>${k?a.k:'還沒遇見'}</span></div>`}).join('')}
+function buddies(){const st=S.st,lock=st.pos>0&&!st.done,cur=lock?st.buddy:S.buddy,kn=AL.map((a,i)=>i).filter(i=>S.friends.includes(i));
+  $('bud').innerHTML=`<button class="bc" data-b="-1" aria-pressed="${cur==null}" ${lock?'disabled':''}><span class="bn">－</span><b>不帶</b></button>`+kn.map(i=>`<button class="bc" data-b="${i}" aria-pressed="${cur===i}" ${lock?'disabled':''}><img src="web/a${String(i+1).padStart(2,'0')}.webp" alt=""><b>${AL[i].n}</b><small>${'♥'.repeat(hearts(i))||'　'}</small></button>`).join('');
+  $('budHint').textContent=!kn.length?'還沒有朋友，走到外星人格就能認識第一位。':cur==null?'選一位朋友陪你，牠會跟著你一起呼吸，還會幫忙收集星塵。':`${AL[cur].n}：${perkOf(cur).n}，${perkOf(cur).d}。`+(lock?'旅程中不能換朋友。':'')}
+function friends(){$('friends').innerHTML=AL.map((a,i)=>{const k=S.friends.includes(i);return `<div class="fr ${k?'':'no'}">${alienImg(i,k)}<b>${k?a.n:'？？？'}</b><span>${k?a.k+(hearts(i)?' '+'♥'.repeat(hearts(i)):''):`在第 ${HOME[i]+1} 張地圖等你`}</span></div>`}).join('')}
 function galaxy(){
   const g=$('galaxy');let s='';const r=rng(42);for(let i=0;i<70;i++)s+=`<circle cx="${(r()*400-200).toFixed(1)}" cy="${(r()*240-120).toFixed(1)}" r="${(r()*1.2+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.5+.2).toFixed(2)}"/>`;
   s=`<image href="web/ui_galaxy.webp" x="-214" y="-120" width="428" height="240" preserveAspectRatio="xMidYMid slice"/>`;
@@ -511,7 +530,7 @@ function maps(){
     const body=lock?`<rect width="400" height="${H}" fill="#151a3a"/><g transform="translate(200 ${H/2}) scale(3)" opacity=".18">${MO[u.m]('#8a90c0')}</g>`:(mapImg(i)?`<image href="${mapImg(i)}" x="0" y="0" width="400" height="${H}" preserveAspectRatio="xMidYMid slice"/><rect width="400" height="${H}" fill="#070a1e" opacity=".2"/>`:sky(u,'mp'+i,H)+scenery(u,i,P,H,4,false))+`<path d="${smooth(P)}" fill="none" stroke="${u.c}" stroke-width="6" stroke-linecap="round" opacity=".6"/>`+P.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k===9?22:12}" fill="${k===9?u.c:'#0d1230'}" stroke="${u.c}" stroke-width="4"/>`).join('');
     return `<div class="mp ${lock?'lock':''} ${now?'now':''}"><svg viewBox="0 0 400 ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg><div><span class="num">${i+1}</span><b>${lock?'尚未開啟':u.n}</b><em>${ok?'已完成．點我回看':now?'今天的地圖':'——'}</em></div></div>`}).join('');
 }
-function all(){ensureDay();board();panel();maps();friends();galaxy()}
+function all(){ensureDay();board();panel();buddies();maps();friends();galaxy()}
 
 /* ---------- turn engine ---------- */
 let run=false,el=0,last=0,raf=0,ph=-1,cur=null,ac=null,wait=0,inEvent=false;
@@ -527,14 +546,17 @@ function openOv(){$('ov').hidden=false;document.body.style.overflow='hidden';req
 function closeOv(){if(inEvent)cur=null;pause();inEvent=false;$('ov').hidden=true;document.body.style.overflow='';const h=$('map').querySelector('.hero');if(h)h.scrollIntoView({block:'center',behavior:'smooth'})}
 let awarded=false;
 function setupTurn(){
+  {const b=S.st.buddy;$('pbud').hidden=b==null;if(b!=null)$('pbud').src=`web/a${String(b+1).padStart(2,'0')}.webp`}
   const st=S.st,t=st.tiles[st.pos],u=UNI[st.u];
   cur=t;el=0;ph=-1;inEvent=false;awarded=false;$('ev').classList.add('off');
   $('ovU').textContent=`${u.n}．第 ${st.pos+1} / ${st.tiles.length} 格`;
   $('ovT').textContent=TT[t.type].n+'．'+(t.type==='alien'?'外星人在等你，陪牠呼吸一輪':TT[t.type].d);
   setOrb(t.type==='hole'?3:0);clock();
+  if(st.pos===0&&st.buddy!=null){const a=AL[st.buddy];$('ev').innerHTML=`${alienImg(st.buddy,true)}<div><b>${esc(a.n)}陪你出發！</b><p>「${esc(a.s)}」</p></div>`;$('ev').classList.remove('off');setTimeout(()=>{if(S.st.pos===0)$('ev').classList.add('off')},5000)}
 }
 function begin(){
   const st=S.st;if(st.done&&!(cur&&awarded&&!inEvent))return;
+  if(st.pos===0&&!cur){st.buddy=S.buddy;save()}
   if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}try{ac&&ac.resume()}catch(e){}
   openOv();
   if(!cur||inEvent)setupTurn();
@@ -550,7 +572,7 @@ function draw(tot){
     if(!awarded&&el>tot-6)award();return}
   const q=phases(cur),L=q.reduce((a,p)=>a+p.s,0);let r=el%L,p;for(p of q){if(r<p.s)break;r-=p.s}
   const f=Math.min(1,r/p.s),e=.5-Math.cos(Math.PI*f)/2,s=p.i===0?MIN+(MAX-MIN)*e:p.i===1?MAX:p.i===2?MAX-(MAX-MIN)*e:MIN;
-  $('orb').style.transform=`scale(${s.toFixed(3)})`;
+  $('orb').style.transform=`scale(${s.toFixed(3)})`;if(S.st.buddy!=null)$('pbud').style.transform=`scale(${(.85+.3*(s-MIN)/(MAX-MIN)).toFixed(3)}) translateY(${(-6*(s-MIN)/(MAX-MIN)).toFixed(1)}px)`;
   if(hs)hs.style.transform=`scale(${(.8+.45*(s-MIN)/(MAX-MIN)).toFixed(3)})`;
   if(p.i!==ph){ph=p.i;tone(p.i);buzz();setOrb(p.i);heroImg(p.i);$('ovP').textContent=NAMES[p.i];$('ovS').textContent=SUBS[p.i]}
   $('ovC').textContent=Math.max(1,Math.ceil(p.s-r));
@@ -560,15 +582,18 @@ function draw(tot){
 function award(){
   awarded=true;const st=S.st,t=cur,u=UNI[st.u];
   st.pos++;let title='',text='',art='';
-  const gain=t.type==='neb'?2:t.type==='land'?3:1;st.dustToday+=gain;S.dust+=gain;
+  let gain=t.type==='neb'?2:t.type==='land'?3:1,bonus=0;const B=st.buddy;
+  if(B!=null){const p=B%4;if(p===0&&t.type==='neb')bonus=2;if(p===1&&t.type==='land')bonus=5;if(p===2&&st.pos%4===0)bonus=1;if(p===3&&t.type==='alien')bonus=2}
+  gain+=bonus;st.dustToday+=gain;S.dust+=gain;st.bonus=(st.bonus||0)+bonus;
   if(t.type==='alien'){const a=AL[t.f],isNew=!S.friends.includes(t.f);if(isNew){S.friends.push(t.f);(st.newF=st.newF||[]).push(t.f)}st.got.push(t.f);
     art=alienImg(t.f,true);title=`${isNew?'新朋友！':'又見面了！'}${a.n}（${a.k}）`;text=`「${a.s}」`}
   else if(t.type==='neb'){title='穿越了星雲';text=`收集到 ${gain} 顆星塵`}
   else if(t.type==='hole'){title='從蟲洞漂流出來';text='你來到這個宇宙另一個安靜的角落'}
   else if(t.type==='land'){title=`降落在${u.p}！`;text=`今天的旅程完成了，收集 ${st.dustToday} 顆星塵`}
   else {title='點亮一顆星星';text=`收集到 1 顆星塵，下一格往前跳`}
-  if(st.pos>=st.tiles.length){st.done=true;const rec={d:st.day,u:st.u,rk:S.rk,sec:totalSec(),rounds:st.tiles.length,dust:st.dustToday,met:st.got.slice(),newF:(st.newF||[]).slice(),hero:S.hero,tiles:st.tiles.map(t=>({type:t.type,f:t.f}))};const ix=S.days.findIndex(d=>d.d===st.day);if(ix<0)S.days.push(rec);else S.days[ix]=Object.assign(S.days[ix],rec)}
+  if(st.pos>=st.tiles.length){st.done=true;if(st.buddy!=null)S.bond[st.buddy]=(S.bond[st.buddy]||0)+1;const rec={buddy:st.buddy,bonus:st.bonus||0,d:st.day,u:st.u,rk:S.rk,sec:totalSec(),rounds:st.tiles.length,dust:st.dustToday,met:st.got.slice(),newF:(st.newF||[]).slice(),hero:S.hero,tiles:st.tiles.map(t=>({type:t.type,f:t.f}))};const ix=S.days.findIndex(d=>d.d===st.day);if(ix<0)S.days.push(rec);else S.days[ix]=Object.assign(S.days[ix],rec)}
   save();panel();maps();friends();galaxy();
+  if(bonus)text+=`（${AL[B].n}幫你多拿 ${bonus} 顆）`;
   $('ev').innerHTML=`${art||`<svg viewBox="-46 -46 92 92" aria-hidden="true">${tileIcon(t,u.c)}</svg>`}<div><b>${esc(title)}</b><p>${esc(text)}</p></div>`;$('ev').classList.remove('off');
 }
 function endTurn(){
@@ -589,7 +614,7 @@ function showRes(r){if(!r)return;const u=UNI[r.u],met=r.met||[],nf=r.newF||[],un
   $('resU').textContent=`第 ${r.u+1} 張地圖．${u.n}`;$('resT').textContent=`降落在${u.p}！`;
   $('resStats').innerHTML=[[mmss(r.sec||0),'耗時'],[`${r.rounds||0} 輪`,'呼吸'],[`+${r.dust||0}`,'星塵'],[`${nf.length} 位`,'新朋友']].map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('');
   const nebN=(r.tiles||[]).filter(t=>t.type==='neb').length;
-  $('resSub').textContent=`節奏：${(RHY[r.rk]||RHY.box).n}．穿越 ${nebN} 片星雲．遇見 ${uniq.length} 位外星人`;
+  $('resSub').textContent=`節奏：${(RHY[r.rk]||RHY.box).n}．穿越 ${nebN} 片星雲．遇見 ${uniq.length} 位外星人`+(r.buddy!=null?`．${AL[r.buddy].n}陪你走完全程，幫你多拿 ${r.bonus||0} 顆星塵，親密度 ${'♥'.repeat(hearts(r.buddy))}`:'');
   $('resF').innerHTML=uniq.length?uniq.map(i=>`<div class="rf">${alienImg(i,true)}<b>${AL[i].n}</b>${nf.includes(i)?'<em>新朋友</em>':''}</div>`).join(''):'<p class="hint">這趟沒有遇到外星人</p>';
   $('res').dataset.u=r.u;$('res').hidden=false;document.body.style.overflow='hidden'}
 function closeRes(){$('res').hidden=true;if($('ov').hidden&&$('rev').hidden)document.body.style.overflow=''}
@@ -617,15 +642,17 @@ function cheat(){
   S.friends=AL.map((a,i)=>i);S.dust=UNI.length*14;cur=null;heroAt=null;loadMap(0);
 }
 function unCheat(){try{const b=JSON.parse(localStorage.getItem('cosmos-backup')||'null');if(b)S=b;localStorage.removeItem('cosmos-backup')}catch(e){}cur=null;heroAt=null;save();all();prevUI()}
-function loadMap(i){S.st={v:2,day:today(),u:i,round:1,tiles:gen(),pos:0,done:false,got:[],dustToday:0,mins:S.mins};cur=null;heroAt=null;save();all();prevUI();window.scrollTo({top:0,behavior:'smooth'})}
+function loadMap(i){S.st={v:2,day:today(),u:i,round:1,tiles:gen(i),pos:0,done:false,got:[],dustToday:0,mins:S.mins};cur=null;heroAt=null;save();all();prevUI();window.scrollTo({top:0,behavior:'smooth'})}
 function prevUI(){const p=isPrev();$('cheat').hidden=p;$('unCheat').hidden=!p;$('cheatHint').textContent=p?'預覽中：點下方「25 張宇宙地圖」任一張，就能切換到那張地圖試玩。':'一鍵解鎖 25 張地圖和 12 位外星朋友，原本的進度會先備份，隨時可以還原。';document.body.classList.toggle('prev',p)}
 $('cheat').addEventListener('click',cheat);$('unCheat').addEventListener('click',unCheat);
 $('maps').addEventListener('click',e=>{const c=e.target.closest('.mp');if(!c)return;const i=[...$('maps').children].indexOf(c);if(isPrev()){loadMap(i);return}if(!c.classList.contains('lock')&&!c.classList.contains('now'))showRev(i)});
 $('friends').addEventListener('click',e=>{const c=e.target.closest('.fr');if(!c||c.classList.contains('no'))return;const i=[...$('friends').children].indexOf(c),a=AL[i];
-  $('fdImg').src=`web/a${String(i+1).padStart(2,'0')}.webp`;$('fdName').textContent=`${a.n}（${a.k}）`;$('fdSay').textContent=`「${a.s}」`;$('fd').hidden=false});
+  $('fdImg').src=`web/a${String(i+1).padStart(2,'0')}.webp`;$('fdName').textContent=`${a.n}（${a.k}）`;$('fdSay').textContent=`「${a.s}」`;$('fdPerk').textContent=`陪伴能力：${perkOf(i).n}，${perkOf(i).d}．親密度 ${'♥'.repeat(hearts(i))||'還沒一起旅行過'}`;$('fdSet').dataset.i=i;const lk=S.st.pos>0&&!S.st.done;$('fdSet').hidden=lk;$('fd').hidden=false});
+$('fdSet').addEventListener('click',e=>{e.stopPropagation();S.buddy=+$('fdSet').dataset.i;save();all();$('fd').hidden=true;$('tabA').click();$('bud').scrollIntoView({block:'center',behavior:'smooth'})});
 $('fd').addEventListener('click',()=>{$('fd').hidden=true});
 
 /* ---------- events ---------- */
+$('bud').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const v=+b.dataset.b;S.buddy=v<0?null:v;if(S.st.pos===0&&!S.st.done)S.st.tiles=gen(S.st.u);save();all()});
 $('cancel').addEventListener('click',()=>{const b=$('cancel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='確定取消？再按一次';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='取消這趟旅程'}},4000);return}
   const st=S.st;S.dust=Math.max(0,S.dust-(st.dustToday||0));S.st=null;cur=null;heroAt=null;inEvent=false;save();all()});
 $('resRev').addEventListener('click',()=>showRev(+$('res').dataset.u));
