@@ -96,7 +96,7 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
       <div class="prog"><span>進度 <b id="pPos" class="num">0</b> / <b id="pAll" class="num">0</b> 格</span><span>還剩 <b id="pLeft" class="num">3:00</b></span></div>
       <div class="bar"><i id="pBar" style="width:0"></i></div>
       <p id="status"></p><p class="hint num" id="pSum"></p>
-      <div class="acts"><button class="go" id="start">出發</button><button class="ghost" id="again" hidden>再走一次</button></div>
+      <div class="acts"><button class="go" id="start">出發</button><button class="ghost" id="again" hidden>再走一次</button><button class="ghost" id="cancel" hidden>取消這趟旅程</button></div>
     </div>
     <div class="tabs" role="tablist"><button role="tab" id="tabA" aria-selected="true" aria-controls="paneA">旅程</button><button role="tab" id="tabB" aria-selected="false" aria-controls="paneB">設定</button></div>
     <div id="paneA" role="tabpanel" class="pane">
@@ -486,7 +486,7 @@ function panel(){
   $('rhyHint').textContent=RHY[S.rk].d+(lock?' 同一張地圖固定這個節奏，走完才能換。':' 出發後這張地圖全程都用這個節奏。');
   $('durHint').textContent=lock?'旅程中也可以改，已經走過的格子會保留，後面的路程會重新排。':'';
   $('status').textContent=st.done?`今天的旅程完成了，已降落在${u.p}。明天會開啟第 ${(st.u+1)%UNI.length+1} 張地圖：${UNI[(st.u+1)%UNI.length].n}。`:st.pos===0?`今天要穿越 ${n} 格，終點是${u.p}。每一格就是一輪呼吸。`:`旅程進行中，下一格是${TT[st.tiles[st.pos].type].n}。`;
-  $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;
+  $('start').textContent=st.done?'今日完成':st.pos?'繼續旅程':'出發';$('start').disabled=st.done;$('again').hidden=!st.done;$('cancel').hidden=!(st.pos>0&&!st.done);$('cancel').textContent='取消這趟旅程';delete $('cancel').dataset.sure;
   $('legend').innerHTML=Object.entries(TT).map(([k,v])=>`<div><svg viewBox="-46 -46 92 92">${tileIcon({type:k},u.c)}</svg><span><b>${v.n}</b>${v.d}</span></div>`).join('');
 }
 function totalSec(){return S.st.tiles.reduce((a,t)=>a+secOf(t),0)}
@@ -626,6 +626,8 @@ $('friends').addEventListener('click',e=>{const c=e.target.closest('.fr');if(!c|
 $('fd').addEventListener('click',()=>{$('fd').hidden=true});
 
 /* ---------- events ---------- */
+$('cancel').addEventListener('click',()=>{const b=$('cancel');if(!b.dataset.sure){b.dataset.sure='1';b.textContent='確定取消？再按一次';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='取消這趟旅程'}},4000);return}
+  const st=S.st;S.dust=Math.max(0,S.dust-(st.dustToday||0));S.st=null;cur=null;heroAt=null;inEvent=false;save();all()});
 $('resRev').addEventListener('click',()=>showRev(+$('res').dataset.u));
 $('resGal').addEventListener('click',()=>{closeRes();closeOv();document.querySelector('.gal').scrollIntoView({behavior:'smooth'})});
 $('resX').addEventListener('click',()=>{closeRes();closeOv()});
